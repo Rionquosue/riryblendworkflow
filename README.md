@@ -25,6 +25,18 @@ After enabling the add-on, open:
 
 and run **Check Riry Workflow**.
 
+## Integrated modules
+
+### `arpexport.py`
+
+Auto-Rig Pro export-preparation workflow. Its first tool creates an ARP basic-face
+scratch export, poses `ACT_JawOpen`, provides iterative head/jaw seam smoothing,
+supports manual Weight Paint cleanup, and hands the result to Better FBX using a
+saved exporter preset.
+
+The short module name is intentional so it is easy to type and manipulate from
+Git or a shell.
+
 ## Planned integration
 
 Existing standalone workflow scripts will be migrated into isolated feature modules rather than accumulated in the root package. Features that need persistent UI state should expose their Blender properties through their own module and register them from the package entry point.

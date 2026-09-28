@@ -37,6 +37,19 @@ saved exporter preset.
 The short module name is intentional so it is easy to type and manipulate from
 Git or a shell.
 
+
+### `blendshapes.py`
+
+Action-to-blendshape generation for meshes in the active collection. The module
+finds the armature referenced by those meshes, bakes compatible `FT_`, `VIS_`,
+and `ARK_` actions into shape keys, removes each prefix from the generated
+name, applies 0–20 tangent-smoothing iterations to displaced vertices only, and
+removes keys with no displacement. A sample command processes only the
+armature's active action and resets its pose without changing the frame.
+
+Both feature panels are grouped beneath **Riry Blend Workflow** in the shared
+`Riry Tools` sidebar tab.
+
 ## Planned integration
 
 Existing standalone workflow scripts will be migrated into isolated feature modules rather than accumulated in the root package. Features that need persistent UI state should expose their Blender properties through their own module and register them from the package entry point.

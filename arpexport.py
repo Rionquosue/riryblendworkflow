@@ -1080,6 +1080,8 @@ class RIRY_PT_ARPExport(Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = "Riry Tools"
+    bl_parent_id = "RIRY_PT_workflow"
+    bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):
         layout = self.layout

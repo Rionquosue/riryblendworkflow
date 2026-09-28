@@ -41,14 +41,27 @@ Git or a shell.
 ### `blendshapes.py`
 
 Action-to-blendshape generation for meshes in the active collection. The module
-finds the armature referenced by those meshes, bakes compatible `FT_`, `VIS_`,
-and `ARK_` actions into shape keys, removes each prefix from the generated
+finds the armature referenced by those meshes, bakes compatible `FT_`, `VIS_`, `ARK_`,
+and `UE_` actions into shape keys, removes each prefix from the generated
 name, applies 0–20 tangent-smoothing iterations to displaced vertices only, and
 removes keys with no displacement. A sample command processes only the
 armature's active action and resets its pose without changing the frame.
 
 Both feature panels are grouped beneath **Riry Blend Workflow** in the shared
 `Riry Tools` sidebar tab.
+
+
+### `riry_make_blank_actions.py`
+
+Creates neutral, editable Action templates keyed only on Auto-Rig Pro facial
+controllers. It provides buttons for 15 VRChat visemes, 52 ARKit shapes, and
+the 61 yellow-highlighted essential Unified Expressions from the supplied
+worksheet. Existing Actions are skipped rather than overwritten, and generated
+Actions use fake users so Blender retains them while they are not active.
+
+Reference sets: [Meta visemes](https://developers.meta.com/horizon/documentation/unity/audio-ovrlipsync-viseme-reference/),
+[ARKit shapes](https://miniface.org/), and
+[Unified Expressions](https://docs.vrcft.io/docs/tutorial-avatars/tutorial-avatars-extras/unified-blendshapes).
 
 ## Planned integration
 

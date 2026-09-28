@@ -1,4 +1,4 @@
-"""Bake FT_, VIS_, and ARK_ armature Actions into mesh shape keys.
+"""Bake FT_, VIS_, ARK_, and UE_ armature Actions into mesh shape keys.
 
 This feature module is registered by the Riry Blend Workflow package and appears
 under its shared 3D Viewport sidebar panel.
@@ -7,7 +7,7 @@ Behavior
 --------
 * Uses the active View Layer collection, including its child collections.
 * Finds the single armature referenced by Armature modifiers on its meshes.
-* Bakes Actions whose names start with ``FT_``, ``VIS_``, or ``ARK_`` at the
+* Bakes Actions whose names start with ``FT_``, ``VIS_``, ``ARK_``, or ``UE_`` at the
   current frame.
 * Keeps the Armature modifiers and creates one shape key per Action per mesh,
   removing the matching prefix from the generated shape-key name.
@@ -38,7 +38,7 @@ import bpy
 from bpy.props import IntProperty
 
 
-ACTION_PREFIXES = ("FT_", "VIS_", "ARK_")
+ACTION_PREFIXES = ("FT_", "VIS_", "ARK_", "UE_")
 DISPLACEMENT_EPSILON = 1.0e-6
 SMOOTH_FACTOR = 0.5
 _POSE_BONE_PATH = re.compile(r'pose\.bones\["((?:\\.|[^"\\])*)"\]')
@@ -416,7 +416,7 @@ def _restore_action_binding(animation_data, action, slot):
 class RIRY_OT_generate_blendshapes(bpy.types.Operator):
     bl_idname = "riry.generate_blendshapes"
     bl_label = "Generate Blendshapes"
-    bl_description = "Bake all compatible FT_, VIS_, and ARK_ Actions at the current frame"
+    bl_description = "Bake all compatible FT_, VIS_, ARK_, and UE_ Actions at the current frame"
     bl_options = {"REGISTER", "UNDO"}
 
     sample_only: bpy.props.BoolProperty(default=False, options={"HIDDEN"})
@@ -444,7 +444,7 @@ class RIRY_OT_generate_blendshapes(bpy.types.Operator):
             if not actions:
                 self.report(
                     {"ERROR"},
-                    f'No compatible FT_, VIS_, or ARK_ Actions were found for "{armature.name}"',
+                    f'No compatible FT_, VIS_, ARK_, or UE_ Actions were found for "{armature.name}"',
                 )
                 return {"CANCELLED"}
 

@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+
+id = "riry_blend_workflow"
+version = "0.1.0"
+name = "Riry Blend Workflow"
+tagline = "Workflow tools for rigging, animation cleanup, and export"
+maintainer = "Riry"
+type = "add-on"
+
+blender_version_min = "4.5.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]

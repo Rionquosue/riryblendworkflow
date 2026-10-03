@@ -1,0 +1,114 @@
+name: Build and publish Blender extension
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: riryblendworkflow-release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Synchronize with main
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
+      - name: Increase patch version
+        id: version
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          manifest_path = Path("blender_manifest.toml")
+          manifest = manifest_path.read_text(encoding="utf-8")
+          manifest_pattern = re.compile(
+              r'(?m)^(version\s*=\s*")(\d+)\.(\d+)\.(\d+)("[ \t]*)$'
+          )
+          match = manifest_pattern.search(manifest)
+          if match is None:
+              raise SystemExit("Could not locate manifest version")
+
+          major, minor, patch = map(int, match.group(2, 3, 4))
+          patch += 1
+          version = f"{major}.{minor}.{patch}"
+          manifest = manifest_pattern.sub(
+              lambda item: f"{item.group(1)}{version}{item.group(5)}",
+              manifest,
+              count=1,
+          )
+          manifest_path.write_text(manifest, encoding="utf-8")
+
+          init_path = Path("__init__.py")
+          init_source = init_path.read_text(encoding="utf-8")
+          bl_info_pattern = re.compile(
+              r'(?m)^(\s*"version"\s*:\s*\()\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(\),[ \t]*)$'
+          )
+          init_source, replacements = bl_info_pattern.subn(
+              lambda item: f"{item.group(1)}{major}, {minor}, {patch}{item.group(2)}",
+              init_source,
+              count=1,
+          )
+          if replacements != 1:
+              raise SystemExit("Could not synchronize bl_info version")
+          init_path.write_text(init_source, encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"version={version}\n")
+          PY
+
+      - name: Build and validate extension
+        id: build
+        uses: natapol2547/blender-extension-builder@a63a6e97363235ea47be8269f8adcf12310d0e4d
+        with:
+          source-dir: "."
+          blender-version: "4.5.3"
+          validate: "true"
+          strict: "false"
+          create-release: "false"
+          upload-artifact: "true"
+
+      - name: Commit increased version
+        id: commit
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add blender_manifest.toml __init__.py
+          git commit -m "chore: bump version to v${VERSION} [skip release]"
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_SHA: ${{ steps.commit.outputs.sha }}
+          ZIP_PATH: ${{ steps.build.outputs.zip-path }}
+        run: |
+          gh release create "v${VERSION}" "${ZIP_PATH}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${RELEASE_SHA}" \
+            --title "Riry Blend Workflow v${VERSION}" \
+            --generate-notes \
+            --latest

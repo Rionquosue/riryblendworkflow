@@ -82,11 +82,29 @@ Reference sets: [Meta visemes](https://developers.meta.com/horizon/documentation
 [ARKit shapes](https://miniface.org/), and
 [Unified Expressions](https://docs.vrcft.io/docs/tutorial-avatars/tutorial-avatars-extras/unified-blendshapes).
 
+### `riry_name_lists.py`
+
+**Name lists and checks** panel:
+
+- **Actions / Shape keys from text file**: reads names separated by commas
+  or new lines (blank entries and `#` comment lines are ignored, repeated
+  names are reported once). Actions use the same neutral, verified,
+  all-or-nothing creator as the preset buttons; an optional prefix such as
+  `FT_` lets Generate Blendshapes pick them up. Shape keys are added empty to
+  the selected meshes. Existing names are skipped.
+- **Check for unpopulated**: lists shape keys with no displacement (the same
+  test CATS' "Remove Unused" uses) and Actions whose keys are all still
+  neutral, plus, optionally, names from a preset set that have no Action yet.
+  Nothing is deleted. The full list is written to the
+  `Riry_Unpopulated_Report` text (Text Editor), and the first lines are shown
+  in a popup.
+
 ## Tests
 
 ```sh
 python3 -m unittest discover -s tests -p "test_*.py"
 blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_blank_actions.py
+blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_name_lists.py
 ```
 
 Both run in CI on every push (`.github/workflows/tests.yml`).

@@ -100,5 +100,20 @@ class ShapeSetTests(unittest.TestCase):
         )
 
 
+class NameListParserTests(unittest.TestCase):
+    def test_commas_newlines_and_whitespace(self):
+        names, problems = shape_sets.parse_name_list(
+            "Smile, Frown\r\n  Blink \n\n# comment, ignored\nWink,,\nSmile\n"
+        )
+        self.assertEqual(names, ["Smile", "Frown", "Blink", "Wink"])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("line 6: duplicate name 'Smile'", problems[0])
+
+    def test_rejects_overlong_names(self):
+        names, problems = shape_sets.parse_name_list("ok\n" + "x" * 64)
+        self.assertEqual(names, ["ok"])
+        self.assertIn("exceeds 63 bytes", problems[0])
+
+
 if __name__ == "__main__":
     unittest.main()

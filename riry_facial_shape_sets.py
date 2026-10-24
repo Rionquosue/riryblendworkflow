@@ -322,3 +322,34 @@ def validate_action_sets(action_sets=None, expected_counts=None):
                 problems.append(f"{set_id}: {name!r} exceeds {MAX_ACTION_NAME_BYTES} bytes")
 
     return problems
+
+
+def parse_name_list(text):
+    """Split comma- or newline-delimited text into unique names.
+
+    Whitespace around names is trimmed, blank entries and lines starting with
+    ``#`` are ignored, and the first occurrence of a repeated name wins.
+    Returns ``(names, problems)``; ``problems`` lists duplicates and names
+    longer than Blender's limit.
+    """
+    names = []
+    seen = set()
+    problems = []
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        if line.strip().startswith("#"):
+            continue
+        for entry in line.split(","):
+            name = entry.strip()
+            if not name:
+                continue
+            if name in seen:
+                problems.append(f"line {line_number}: duplicate name {name!r} ignored")
+                continue
+            if len(name.encode("utf-8")) > MAX_ACTION_NAME_BYTES:
+                problems.append(
+                    f"line {line_number}: {name!r} exceeds {MAX_ACTION_NAME_BYTES} bytes"
+                )
+                continue
+            seen.add(name)
+            names.append(name)
+    return names, problems

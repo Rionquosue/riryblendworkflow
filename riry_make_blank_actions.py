@@ -267,7 +267,11 @@ def _create_action_set(context, set_id, progress=None):
     problems = validate_action_sets({set_id: action_names}, EXPECTED_COUNTS)
     if problems:
         raise RiryActionError("Action name table is invalid: " + "; ".join(problems))
+    return _create_actions(context, action_names, progress)
 
+
+def _create_actions(context, action_names, progress=None):
+    """Create blank Actions for every missing name; all-or-nothing."""
     armature = _resolve_armature(context)
     if armature.library or armature.data.library:
         raise RiryActionError("The selected armature is linked and cannot be edited")

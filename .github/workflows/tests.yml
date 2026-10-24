@@ -42,3 +42,6 @@ jobs:
 
       - name: Blank Action creator tests (headless Blender)
         run: ./blender/blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_blank_actions.py
+
+      - name: Name list and unpopulated check tests (headless Blender)
+        run: ./blender/blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_name_lists.py

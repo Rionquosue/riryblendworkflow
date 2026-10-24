@@ -68,11 +68,14 @@ class ShapeSetTests(unittest.TestCase):
 
     def test_full_set_is_base_shapes_only(self):
         full = shape_sets.UNIFIED_EXPRESSION_FULL_NAMES
-        self.assertEqual(len(full), 102)
+        self.assertEqual(len(full), 98)
+        self.assertEqual(
+            set(full) & {"SoftPalateClose", "ThroatSwallow", "NeckFlexRight", "NeckFlexLeft"}, set()
+        )
         self.assertEqual(set(full) & UE_BLENDED_SHAPES, set())
         self.assertEqual(
             _digest(shape_sets.ACTION_SETS["UNIFIED_FULL"]),
-            "cee46428a4412c46452b91652bdbc907c304cba4ee75757c1446d86cd4abea00",
+            "f0bf4639344efbf58207fb9f33c9889e037755aeff834b70596195260666b8ab",
         )
 
     def test_full_set_covers_condensed_base_shapes(self):

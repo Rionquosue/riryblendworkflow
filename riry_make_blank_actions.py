@@ -7,7 +7,8 @@ current frame, ready for the artist to pose into a viseme or expression.
 Unified Expressions Actions come in two modes:
 
 * Condensed: the original 61 essential shapes.
-* Full: all 102 Unified Expressions Base Shapes (no Blended Shapes).
+* Full: the 98 Unified Expressions Base Shapes used by tracking interfaces
+  (no Blended Shapes, no shapes marked "unused by all interfaces").
 
 Creation is all-or-nothing. Every new Action is verified after keying, and if
 any step fails, every Action created by that run is removed and the rig's

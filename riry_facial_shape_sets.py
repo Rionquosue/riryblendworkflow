@@ -9,7 +9,9 @@ Unified Expressions sources
 * ``UNIFIED_EXPRESSION_CONDENSED_NAMES`` is the original 61-shape essential
   selection and must remain unchanged.
 * ``UNIFIED_EXPRESSION_FULL_NAMES`` is every Base Shape listed in the
-  Unified Expressions reference, in the reference's order:
+  Unified Expressions reference, in the reference's order, except the
+  throat/neck shapes the reference marks "unused by all interfaces"
+  (SoftPalateClose, ThroatSwallow, NeckFlexRight, NeckFlexLeft):
   https://docs.vrcft.io/docs/tutorial-avatars/tutorial-avatars-extras/unified-blendshapes
   (transcribed from the VRCFaceTracking/docs source at commit 3036f46).
   Blended Shapes are intentionally excluded: they only combine Base Shapes to
@@ -158,7 +160,7 @@ UNIFIED_EXPRESSION_CONDENSED_NAMES = (
     "TongueRight",
 )
 
-# Every Unified Expressions Base Shape, in reference order.
+# Unified Expressions Base Shapes used by tracking interfaces, in reference order.
 UNIFIED_EXPRESSION_FULL_NAMES = (
     # Eye gaze
     "EyeLookOutRight",
@@ -267,11 +269,6 @@ UNIFIED_EXPRESSION_FULL_NAMES = (
     "TongueFlat",
     "TongueTwistRight",
     "TongueTwistLeft",
-    # Throat and neck (marked "unused by all interfaces" in the reference)
-    "SoftPalateClose",
-    "ThroatSwallow",
-    "NeckFlexRight",
-    "NeckFlexLeft",
 )
 
 VISEME_PREFIX = "VIS_vrc_v_"
@@ -290,7 +287,7 @@ EXPECTED_COUNTS = {
     "VISEME": 15,
     "ARKIT": 52,
     "UNIFIED": 61,
-    "UNIFIED_FULL": 102,
+    "UNIFIED_FULL": 98,
 }
 
 # Blender 4.5 limits ID names to 63 bytes; longer names are silently truncated.

@@ -59,8 +59,10 @@ Unified Expressions in one of two modes:
 
 - **Condensed** (default): the 61 yellow-highlighted essential Unified
   Expressions from the supplied worksheet.
-- **Full**: all 102 Unified Expressions Base Shapes. Blended Shapes are
-  excluded because they only combine Base Shapes to save synced parameters.
+- **Full**: the 98 Unified Expressions Base Shapes used by tracking
+  interfaces (the four throat/neck shapes marked "unused by all interfaces"
+  are left out). Blended Shapes are excluded because they only combine Base
+  Shapes to save synced parameters.
 
 Existing Actions are skipped rather than overwritten, so running Full after
 Condensed only adds the missing shapes. Generated Actions use fake users so

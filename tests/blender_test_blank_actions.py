@@ -183,12 +183,12 @@ def test_full_after_condensed_creates_only_missing():
     assert _rig_state(rig) == before
 
 
-def test_full_mode_alone_creates_102():
+def test_full_mode_alone_creates_98():
     rig = _build_rig()
     before = _rig_state(rig)
     assert _run("UNIFIED_FULL") == {"FINISHED"}
     ue_actions = [a for a in bpy.data.actions if a.name.startswith("UE_")]
-    assert len(ue_actions) == 102
+    assert len(ue_actions) == 98
     assert not any(a.name.startswith("UE_") and a.name.removeprefix("UE_vrc_ue_") in {
         "EyeClosed", "MouthSmile", "BrowDown", "LipPucker", "MouthOpen",
     } for a in bpy.data.actions)
@@ -355,7 +355,7 @@ class _FakeLayout:
 
 def test_panel_ue_button_follows_mode():
     scene = bpy.context.scene
-    for mode, set_id, count in (("CONDENSED", "UNIFIED", 61), ("FULL", "UNIFIED_FULL", 102)):
+    for mode, set_id, count in (("CONDENSED", "UNIFIED", 61), ("FULL", "UNIFIED_FULL", 98)):
         setattr(scene, blank.UE_MODE_PROPERTY, mode)
         buttons = []
         panel = type("Panel", (), {"layout": _FakeLayout(buttons)})()

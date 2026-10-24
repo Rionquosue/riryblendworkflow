@@ -34,6 +34,11 @@ scratch export, poses `ACT_JawOpen`, provides iterative head/jaw seam smoothing,
 supports manual Weight Paint cleanup, and hands the result to Better FBX using a
 saved exporter preset.
 
+After one normal export, **Quick Export** repeats the whole loop in one click
+(ARP scratch export → re-import → seam smoothing with the remembered step
+count → Better FBX export to the remembered path). Manual Weight Paint tweaks
+are not repeated, so use the normal flow when a pass needs hand cleanup.
+
 The short module name is intentional so it is easy to type and manipulate from
 Git or a shell.
 

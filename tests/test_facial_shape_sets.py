@@ -1,0 +1,101 @@
+"""Plain-Python checks for the facial shape name tables (no Blender needed).
+
+Run from the repository root:
+
+    python3 -m unittest discover -s tests -p "test_*.py"
+"""
+
+import hashlib
+import importlib.util
+import pathlib
+import unittest
+
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def _load_shape_sets():
+    # Load the file directly: importing the package would import bpy.
+    spec = importlib.util.spec_from_file_location(
+        "riry_facial_shape_sets", ROOT / "riry_facial_shape_sets.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+shape_sets = _load_shape_sets()
+
+
+def _digest(names):
+    return hashlib.sha256("\n".join(names).encode("utf-8")).hexdigest()
+
+
+# Every Unified Expressions Blended Shape. None of these may appear in the
+# full set, which is Base Shapes only.
+UE_BLENDED_SHAPES = {
+    "EyeClosed", "EyeWide", "EyeSquint", "EyeDilation", "EyeConstrict",
+    "BrowDownRight", "BrowDownLeft", "BrowDown", "BrowInnerUp", "BrowUpRight",
+    "BrowUpLeft", "BrowUp", "NoseSneer", "NasalDilation", "NasalConstrict",
+    "CheekPuff", "CheekSuck", "CheekSquint", "LipSuckUpper", "LipSuckLower",
+    "LipSuck", "LipFunnelUpper", "LipFunnelLower", "LipFunnel",
+    "LipPuckerUpper", "LipPuckerLower", "LipPucker", "MouthUpperUp",
+    "MouthLowerDown", "MouthOpen", "MouthRight", "MouthLeft",
+    "MouthSmileRight", "MouthSmileLeft", "MouthSmile", "MouthSadRight",
+    "MouthSadLeft", "MouthSad", "MouthStretch", "MouthDimple",
+    "MouthTightener", "MouthPress",
+}
+
+
+class ShapeSetTests(unittest.TestCase):
+    def test_tables_validate(self):
+        self.assertEqual(shape_sets.validate_action_sets(), [])
+
+    def test_existing_sets_are_unchanged(self):
+        # Pinned from the pre-BETA release (v0.4.1). Condensed UE must never drift.
+        self.assertEqual(
+            _digest(shape_sets.ACTION_SETS["VISEME"]),
+            "36bf0c064509929723beea14b378a715d25927c951811e6cf4f7aa581380f761",
+        )
+        self.assertEqual(
+            _digest(shape_sets.ACTION_SETS["ARKIT"]),
+            "024b94ccbdee9fbcc4e1cceb314ff152f98a52ae27ad45d8cf81ca7bf8ee6379",
+        )
+        self.assertEqual(
+            _digest(shape_sets.ACTION_SETS["UNIFIED"]),
+            "8f4c543c8fbdaf09d9fbe17672747afc4f4c1fb2f710ac1cbd164ff77b601354",
+        )
+
+    def test_full_set_is_base_shapes_only(self):
+        full = shape_sets.UNIFIED_EXPRESSION_FULL_NAMES
+        self.assertEqual(len(full), 102)
+        self.assertEqual(set(full) & UE_BLENDED_SHAPES, set())
+        self.assertEqual(
+            _digest(shape_sets.ACTION_SETS["UNIFIED_FULL"]),
+            "cee46428a4412c46452b91652bdbc907c304cba4ee75757c1446d86cd4abea00",
+        )
+
+    def test_full_set_covers_condensed_base_shapes(self):
+        condensed = set(shape_sets.UNIFIED_EXPRESSION_CONDENSED_NAMES)
+        full = set(shape_sets.UNIFIED_EXPRESSION_FULL_NAMES)
+        # Anything condensed has that full lacks must be a Blended Shape.
+        self.assertTrue(condensed - full <= UE_BLENDED_SHAPES)
+
+    def test_validator_reports_problems(self):
+        problems = shape_sets.validate_action_sets(
+            {"BAD": ("UE_a", "UE_a", "UE bad", "UE_" + "x" * 70)},
+            {"BAD": 3},
+        )
+        text = "\n".join(problems)
+        self.assertIn("expected 3 names, found 4", text)
+        self.assertIn("duplicate name 'UE_a'", text)
+        self.assertIn("invalid characters", text)
+        self.assertIn("exceeds 63 bytes", text)
+        self.assertIn(
+            "no expected count",
+            "\n".join(shape_sets.validate_action_sets({"NEW": ("A",)}, {})),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

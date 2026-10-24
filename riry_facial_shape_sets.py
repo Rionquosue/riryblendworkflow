@@ -1,0 +1,327 @@
+"""Facial shape name sets used by the blank Action creator.
+
+This module is pure data plus validation and deliberately does not import
+``bpy``, so the name tables can be checked with plain Python as well as inside
+Blender.
+
+Unified Expressions sources
+---------------------------
+* ``UNIFIED_EXPRESSION_CONDENSED_NAMES`` is the original 61-shape essential
+  selection and must remain unchanged.
+* ``UNIFIED_EXPRESSION_FULL_NAMES`` is every Base Shape listed in the
+  Unified Expressions reference, in the reference's order:
+  https://docs.vrcft.io/docs/tutorial-avatars/tutorial-avatars-extras/unified-blendshapes
+  (transcribed from the VRCFaceTracking/docs source at commit 3036f46).
+  Blended Shapes are intentionally excluded: they only combine Base Shapes to
+  reduce synced parameters.
+"""
+
+import re
+
+
+VISEME_NAMES = (
+    "sil",
+    "pp",
+    "ff",
+    "th",
+    "dd",
+    "kk",
+    "ch",
+    "ss",
+    "nn",
+    "rr",
+    "aa",
+    "e",
+    "ih",
+    "oh",
+    "ou",
+)
+
+ARKIT_NAMES = (
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight",
+    "eyeLookInLeft",
+    "eyeLookInRight",
+    "eyeLookOutLeft",
+    "eyeLookOutRight",
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "eyeWideLeft",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tongueOut",
+)
+
+# Yellow-highlighted entries from the user's "Only essential with checkbox"
+# sheet. Names are normalized to the official Unified Expressions casing.
+UNIFIED_EXPRESSION_CONDENSED_NAMES = (
+    "EyeLookOutLeft",
+    "EyeLookOutRight",
+    "EyeLookInLeft",
+    "EyeLookInRight",
+    "EyeLookUpLeft",
+    "EyeLookUpRight",
+    "EyeLookDownLeft",
+    "EyeLookDownRight",
+    "EyeClosedLeft",
+    "EyeClosedRight",
+    "EyeSquintLeft",
+    "EyeSquintRight",
+    "EyeWideLeft",
+    "EyeWideRight",
+    "EyeDilation",
+    "EyeConstrict",
+    "BrowDownLeft",
+    "BrowDownRight",
+    "BrowInnerUp",
+    "BrowOuterUpLeft",
+    "BrowOuterUpRight",
+    "NoseSneer",
+    "NoseSneerLeft",
+    "NoseSneerRight",
+    "CheekSquintLeft",
+    "CheekSquintRight",
+    "CheekPuffLeft",
+    "CheekPuffRight",
+    "CheekSuckLeft",
+    "CheekSuckRight",
+    "JawOpen",
+    "MouthClosed",
+    "JawLeft",
+    "JawRight",
+    "JawForward",
+    "LipSuckUpper",
+    "LipSuckLower",
+    "LipFunnel",
+    "LipPucker",
+    "MouthUpperUpLeft",
+    "MouthUpperUpRight",
+    "MouthLowerDown",
+    "MouthLeft",
+    "MouthRight",
+    "MouthSmileLeft",
+    "MouthSmileRight",
+    "MouthFrownLeft",
+    "MouthFrownRight",
+    "MouthStretchLeft",
+    "MouthStretchRight",
+    "MouthDimple",
+    "MouthRaiserUpper",
+    "MouthRaiserLower",
+    "MouthPress",
+    "MouthTightenerLeft",
+    "MouthTightenerRight",
+    "TongueOut",
+    "TongueDown",
+    "TongueUp",
+    "TongueLeft",
+    "TongueRight",
+)
+
+# Every Unified Expressions Base Shape, in reference order.
+UNIFIED_EXPRESSION_FULL_NAMES = (
+    # Eye gaze
+    "EyeLookOutRight",
+    "EyeLookInRight",
+    "EyeLookUpRight",
+    "EyeLookDownRight",
+    "EyeLookOutLeft",
+    "EyeLookInLeft",
+    "EyeLookUpLeft",
+    "EyeLookDownLeft",
+    # Eyelids and pupils
+    "EyeClosedRight",
+    "EyeClosedLeft",
+    "EyeSquintRight",
+    "EyeSquintLeft",
+    "EyeWideRight",
+    "EyeWideLeft",
+    "EyeDilationRight",
+    "EyeDilationLeft",
+    "EyeConstrictRight",
+    "EyeConstrictLeft",
+    # Brows
+    "BrowPinchRight",
+    "BrowPinchLeft",
+    "BrowLowererRight",
+    "BrowLowererLeft",
+    "BrowInnerUpRight",
+    "BrowInnerUpLeft",
+    "BrowOuterUpRight",
+    "BrowOuterUpLeft",
+    # Nose
+    "NoseSneerRight",
+    "NoseSneerLeft",
+    "NasalDilationRight",
+    "NasalDilationLeft",
+    "NasalConstrictRight",
+    "NasalConstrictLeft",
+    # Cheeks
+    "CheekSquintRight",
+    "CheekSquintLeft",
+    "CheekPuffRight",
+    "CheekPuffLeft",
+    "CheekSuckRight",
+    "CheekSuckLeft",
+    # Jaw
+    "JawOpen",
+    "MouthClosed",
+    "JawRight",
+    "JawLeft",
+    "JawForward",
+    "JawBackward",
+    "JawClench",
+    "JawMandibleRaise",
+    # Lips
+    "LipSuckUpperRight",
+    "LipSuckUpperLeft",
+    "LipSuckLowerRight",
+    "LipSuckLowerLeft",
+    "LipSuckCornerRight",
+    "LipSuckCornerLeft",
+    "LipFunnelUpperRight",
+    "LipFunnelUpperLeft",
+    "LipFunnelLowerRight",
+    "LipFunnelLowerLeft",
+    "LipPuckerUpperRight",
+    "LipPuckerUpperLeft",
+    "LipPuckerLowerRight",
+    "LipPuckerLowerLeft",
+    # Mouth
+    "MouthUpperUpRight",
+    "MouthUpperUpLeft",
+    "MouthLowerDownRight",
+    "MouthLowerDownLeft",
+    "MouthUpperDeepenRight",
+    "MouthUpperDeepenLeft",
+    "MouthUpperRight",
+    "MouthUpperLeft",
+    "MouthLowerRight",
+    "MouthLowerLeft",
+    "MouthCornerPullRight",
+    "MouthCornerPullLeft",
+    "MouthCornerSlantRight",
+    "MouthCornerSlantLeft",
+    "MouthFrownRight",
+    "MouthFrownLeft",
+    "MouthStretchRight",
+    "MouthStretchLeft",
+    "MouthDimpleRight",
+    "MouthDimpleLeft",
+    "MouthRaiserUpper",
+    "MouthRaiserLower",
+    "MouthPressRight",
+    "MouthPressLeft",
+    "MouthTightenerRight",
+    "MouthTightenerLeft",
+    # Tongue
+    "TongueOut",
+    "TongueUp",
+    "TongueDown",
+    "TongueRight",
+    "TongueLeft",
+    "TongueRoll",
+    "TongueBendDown",
+    "TongueCurlUp",
+    "TongueSquish",
+    "TongueFlat",
+    "TongueTwistRight",
+    "TongueTwistLeft",
+    # Throat and neck (marked "unused by all interfaces" in the reference)
+    "SoftPalateClose",
+    "ThroatSwallow",
+    "NeckFlexRight",
+    "NeckFlexLeft",
+)
+
+VISEME_PREFIX = "VIS_vrc_v_"
+ARKIT_PREFIX = "ARK_"
+UNIFIED_PREFIX = "UE_vrc_ue_"
+
+ACTION_SETS = {
+    "VISEME": tuple(VISEME_PREFIX + name for name in VISEME_NAMES),
+    "ARKIT": tuple(ARKIT_PREFIX + name for name in ARKIT_NAMES),
+    "UNIFIED": tuple(UNIFIED_PREFIX + name for name in UNIFIED_EXPRESSION_CONDENSED_NAMES),
+    "UNIFIED_FULL": tuple(UNIFIED_PREFIX + name for name in UNIFIED_EXPRESSION_FULL_NAMES),
+}
+
+# Documented sizes. A mismatch means a table was edited by mistake.
+EXPECTED_COUNTS = {
+    "VISEME": 15,
+    "ARKIT": 52,
+    "UNIFIED": 61,
+    "UNIFIED_FULL": 102,
+}
+
+# Blender 4.5 limits ID names to 63 bytes; longer names are silently truncated.
+MAX_ACTION_NAME_BYTES = 63
+_ACTION_NAME_PATTERN = re.compile(r"^[A-Za-z0-9_]+$")
+
+
+def validate_action_sets(action_sets=None, expected_counts=None):
+    """Return a list of problems found in the Action name tables.
+
+    An empty list means every set is safe to create.
+    """
+    action_sets = ACTION_SETS if action_sets is None else action_sets
+    expected_counts = EXPECTED_COUNTS if expected_counts is None else expected_counts
+    problems = []
+
+    for set_id, names in action_sets.items():
+        expected = expected_counts.get(set_id)
+        if expected is None:
+            problems.append(f"{set_id}: no expected count is defined")
+        elif len(names) != expected:
+            problems.append(f"{set_id}: expected {expected} names, found {len(names)}")
+
+        seen = set()
+        for name in names:
+            if name in seen:
+                problems.append(f"{set_id}: duplicate name {name!r}")
+            seen.add(name)
+            if not _ACTION_NAME_PATTERN.match(name):
+                problems.append(f"{set_id}: invalid characters in {name!r}")
+            if len(name.encode("utf-8")) > MAX_ACTION_NAME_BYTES:
+                problems.append(f"{set_id}: {name!r} exceeds {MAX_ACTION_NAME_BYTES} bytes")
+
+    return problems

@@ -55,13 +55,34 @@ Both feature panels are grouped beneath **Riry Blend Workflow** in the shared
 
 Creates neutral, editable Action templates keyed only on Auto-Rig Pro facial
 controllers. It provides buttons for 15 VRChat visemes, 52 ARKit shapes, and
-the 61 yellow-highlighted essential Unified Expressions from the supplied
-worksheet. Existing Actions are skipped rather than overwritten, and generated
-Actions use fake users so Blender retains them while they are not active.
+Unified Expressions in one of two modes:
+
+- **Condensed** (default): the 61 yellow-highlighted essential Unified
+  Expressions from the supplied worksheet.
+- **Full**: all 102 Unified Expressions Base Shapes. Blended Shapes are
+  excluded because they only combine Base Shapes to save synced parameters.
+
+Existing Actions are skipped rather than overwritten, so running Full after
+Condensed only adds the missing shapes. Generated Actions use fake users so
+Blender retains them while they are not active.
+
+Creation is all-or-nothing: each new Action is checked for exactly one neutral
+key per controller channel, and if anything fails, every Action from that run
+is removed and the rig's Action, pose, and frame are restored. The name tables
+live in `riry_facial_shape_sets.py`, which has no Blender dependency.
 
 Reference sets: [Meta visemes](https://developers.meta.com/horizon/documentation/unity/audio-ovrlipsync-viseme-reference/),
 [ARKit shapes](https://miniface.org/), and
 [Unified Expressions](https://docs.vrcft.io/docs/tutorial-avatars/tutorial-avatars-extras/unified-blendshapes).
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests -p "test_*.py"
+blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_blank_actions.py
+```
+
+Both run in CI on every push (`.github/workflows/tests.yml`).
 
 ## Planned integration
 

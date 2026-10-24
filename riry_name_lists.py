@@ -5,21 +5,20 @@
   empty shape keys on the selected meshes.
 * Check: reports shape keys with no displacement, Actions whose keys are all
   still neutral, and optionally names from a preset set that do not exist yet.
-  Nothing is deleted; the full report is written to a Text datablock.
+  Nothing is deleted; results are listed in the Riry Tools sidebar panel.
+
+Everything is driven from the 3D View sidebar (N panel) > Riry Tools.
 """
 
 import re
 
 import bpy
-from bpy.props import EnumProperty, StringProperty
-from bpy_extras.io_utils import ImportHelper
+from bpy.props import CollectionProperty, EnumProperty, IntProperty, StringProperty
 
 from . import blendshapes, riry_make_blank_actions as blank
 from .riry_facial_shape_sets import ACTION_SETS, parse_name_list
 
 
-REPORT_TEXT_NAME = "Riry_Unpopulated_Report"
-POPUP_LINE_LIMIT = 30
 _VALUE_TOLERANCE = 1.0e-5
 _TRANSFORM_PATH = re.compile(
     r'^pose\.bones\[".*"\]\.(location|rotation_quaternion|rotation_euler|rotation_axis_angle|scale)$'
@@ -164,28 +163,43 @@ def _missing_from_set(set_id):
     return [name for name in ACTION_SETS[set_id] if bpy.data.actions.get((name, None)) is None]
 
 
-def _write_report(lines):
-    text = bpy.data.texts.get(REPORT_TEXT_NAME) or bpy.data.texts.new(REPORT_TEXT_NAME)
-    text.clear()
-    text.write("\n".join(lines) + "\n")
-    return text
-
-
 # -----------------------------------------------------------------------------
 # Operators / UI
 # -----------------------------------------------------------------------------
 
-class RIRY_OT_import_name_list(bpy.types.Operator, ImportHelper):
+_KIND_ICONS = {
+    "SHAPE_KEY": "SHAPEKEY_DATA",
+    "ACTION": "ACTION",
+    "MISSING": "ERROR",
+}
+
+
+class RIRY_PG_unpopulated_item(bpy.types.PropertyGroup):
+    kind: EnumProperty(
+        items=(
+            ("SHAPE_KEY", "Shape key", "Shape key with no displacement"),
+            ("ACTION", "Action", "Action whose keys are all neutral"),
+            ("MISSING", "Missing", "Expected Action that does not exist"),
+        ),
+    )
+    owner: StringProperty()
+    # The item name (shape key or Action) is stored in the built-in ``name``.
+
+
+class RIRY_UL_unpopulated(bpy.types.UIList):
+    def draw_item(self, _context, layout, _data, item, _icon, _active_data, _active_property, _index=0):
+        text = f"{item.owner} / {item.name}" if item.owner else item.name
+        layout.label(text=text, icon=_KIND_ICONS.get(item.kind, "DOT"))
+
+
+class RIRY_OT_import_name_list(bpy.types.Operator):
     bl_idname = "riry.import_name_list"
     bl_label = "Create From Text File"
     bl_description = (
-        "Read comma- or newline-delimited names from a text file and create blank "
-        "Actions or empty shape keys for any that do not exist yet"
+        "Read comma- or newline-delimited names from the text file set in the panel and "
+        "create blank Actions or empty shape keys for any that do not exist yet"
     )
     bl_options = {"REGISTER", "UNDO"}
-
-    filename_ext = ".txt"
-    filter_glob: StringProperty(default="*.txt;*.csv", options={"HIDDEN"})
 
     target: EnumProperty(
         name="Create",
@@ -194,26 +208,25 @@ class RIRY_OT_import_name_list(bpy.types.Operator, ImportHelper):
             ("SHAPE_KEYS", "Shape Keys", "Empty shape keys on the selected meshes"),
         ),
         default="ACTIONS",
-    )
-    prefix: StringProperty(
-        name="Prefix",
-        description=(
-            "Text added before every name, e.g. FT_, VIS_, ARK_ or UE_ so Generate "
-            "Blendshapes picks the Actions up"
-        ),
-        default="",
+        options={"HIDDEN"},
     )
 
+    @classmethod
+    def poll(cls, context):
+        return bool(context.scene.riry_name_list_path)
+
     def execute(self, context):
+        scene = context.scene
+        filepath = bpy.path.abspath(scene.riry_name_list_path)
         try:
-            with open(self.filepath, "r", encoding="utf-8-sig") as handle:
+            with open(filepath, "r", encoding="utf-8-sig") as handle:
                 text = handle.read()
         except (OSError, UnicodeDecodeError) as error:
             self.report({"ERROR"}, f"Could not read the name list: {error}")
             return {"CANCELLED"}
 
         names, problems = parse_name_list(text)
-        names = [self.prefix + name for name in names]
+        names = [scene.riry_name_list_prefix + name for name in names]
         if not names:
             self.report({"ERROR"}, "The file contains no names")
             return {"CANCELLED"}
@@ -225,7 +238,7 @@ class RIRY_OT_import_name_list(bpy.types.Operator, ImportHelper):
                 window_manager = context.window_manager
                 window_manager.progress_begin(0, len(names))
                 try:
-                    armature, controllers, created, skipped = blank._create_actions(
+                    armature, _controllers, created, skipped = blank._create_actions(
                         context, names, progress=window_manager.progress_update
                     )
                 finally:
@@ -259,9 +272,8 @@ class RIRY_OT_check_unpopulated(bpy.types.Operator):
     bl_idname = "riry.check_unpopulated"
     bl_label = "Check for Unpopulated Shapes/Actions"
     bl_description = (
-        "List shape keys with no displacement and Actions that are still neutral, "
-        "without changing anything. The full list is written to the "
-        f'"{REPORT_TEXT_NAME}" text'
+        "List shape keys with no displacement and Actions that are still neutral in "
+        "the panel, without changing anything"
     )
     bl_options = {"REGISTER"}
 
@@ -272,39 +284,26 @@ class RIRY_OT_check_unpopulated(bpy.types.Operator):
         neutral_actions = _check_actions(scene.riry_check_action_scope)
         missing = _missing_from_set(scene.riry_check_reference_set)
 
-        key_count = sum(len(names) for names in empty_keys.values())
-        lines = [
-            "Riry Tools - unpopulated shapes/actions",
-            f"Meshes checked: {', '.join(m.name for m in meshes) or 'none'}",
-            "",
-            f"Shape keys with no displacement ({key_count}):",
-        ]
+        items = scene.riry_unpopulated_items
+        items.clear()
         for mesh_name, names in empty_keys.items():
-            lines += [f"  {mesh_name} / {name}" for name in names]
-        lines += ["", f"Actions still neutral ({len(neutral_actions)}):"]
-        lines += [f"  {name}" for name in neutral_actions]
+            for name in names:
+                item = items.add()
+                item.kind, item.owner, item.name = "SHAPE_KEY", mesh_name, name
+        for name in neutral_actions:
+            item = items.add()
+            item.kind, item.name = "ACTION", name
+        for name in missing:
+            item = items.add()
+            item.kind, item.name = "MISSING", name
+        scene.riry_unpopulated_index = 0
+
+        key_count = sum(len(names) for names in empty_keys.values())
+        summary = f"{key_count} empty shape keys, {len(neutral_actions)} neutral Actions"
         if scene.riry_check_reference_set != "NONE":
-            lines += ["", f"Missing from {scene.riry_check_reference_set} ({len(missing)}):"]
-            lines += [f"  {name}" for name in missing]
-        _write_report(lines)
-
-        summary = (
-            f"{key_count} empty shape keys, {len(neutral_actions)} neutral Actions"
-            + (f", {len(missing)} missing" if scene.riry_check_reference_set != "NONE" else "")
-        )
-        if key_count or neutral_actions or missing:
-            def draw(popup, _context):
-                shown = [line for line in lines[3:] if line]
-                for line in shown[:POPUP_LINE_LIMIT]:
-                    popup.layout.label(text=line)
-                if len(shown) > POPUP_LINE_LIMIT:
-                    popup.layout.label(
-                        text=f'... {len(shown) - POPUP_LINE_LIMIT} more in the "{REPORT_TEXT_NAME}" text'
-                    )
-
-            # Popups need a drawable UI; background Blender crashes on them.
-            if context.window is not None and not bpy.app.background:
-                context.window_manager.popup_menu(draw, title=summary, icon="INFO")
+            summary += f", {len(missing)} missing"
+        scene.riry_unpopulated_summary = summary
+        if len(items):
             self.report({"WARNING"}, summary)
         else:
             self.report({"INFO"}, "Nothing unpopulated: " + summary)
@@ -324,33 +323,70 @@ class RIRY_PT_name_lists(bpy.types.Panel):
         layout = self.layout
         scene = context.scene
 
-        column = layout.column(align=True)
-        operator = column.operator(
-            RIRY_OT_import_name_list.bl_idname, text="Actions from text file", icon="ACTION"
-        )
+        box = layout.box()
+        box.label(text="Create from text file", icon="TEXT")
+        box.prop(scene, "riry_name_list_path", text="")
+        box.prop(scene, "riry_name_list_prefix")
+        row = box.row(align=True)
+        operator = row.operator(RIRY_OT_import_name_list.bl_idname, text="Actions", icon="ACTION")
         operator.target = "ACTIONS"
-        operator = column.operator(
-            RIRY_OT_import_name_list.bl_idname, text="Shape keys from text file", icon="SHAPEKEY_DATA"
-        )
+        operator = row.operator(RIRY_OT_import_name_list.bl_idname, text="Shape keys", icon="SHAPEKEY_DATA")
         operator.target = "SHAPE_KEYS"
 
         box = layout.box()
+        box.label(text="Check for unpopulated", icon="VIEWZOOM")
         box.prop(scene, "riry_check_action_scope", text="Actions")
         box.prop(scene, "riry_check_reference_set", text="Expect")
-        box.operator(RIRY_OT_check_unpopulated.bl_idname, text="Check for unpopulated", icon="VIEWZOOM")
+        box.operator(RIRY_OT_check_unpopulated.bl_idname, text="Check", icon="VIEWZOOM")
+        if scene.riry_unpopulated_summary:
+            box.label(text=scene.riry_unpopulated_summary, icon="INFO")
+        if len(scene.riry_unpopulated_items):
+            box.template_list(
+                "RIRY_UL_unpopulated", "",
+                scene, "riry_unpopulated_items",
+                scene, "riry_unpopulated_index",
+                rows=8,
+            )
 
 
 CLASSES = (
+    RIRY_PG_unpopulated_item,
+    RIRY_UL_unpopulated,
     RIRY_OT_import_name_list,
     RIRY_OT_check_unpopulated,
     RIRY_PT_name_lists,
+)
+
+_SCENE_PROPERTIES = (
+    "riry_name_list_path",
+    "riry_name_list_prefix",
+    "riry_check_action_scope",
+    "riry_check_reference_set",
+    "riry_unpopulated_items",
+    "riry_unpopulated_index",
+    "riry_unpopulated_summary",
 )
 
 
 def register():
     for cls in CLASSES:
         bpy.utils.register_class(cls)
-    bpy.types.Scene.riry_check_action_scope = EnumProperty(
+    scene = bpy.types.Scene
+    scene.riry_name_list_path = StringProperty(
+        name="Name list",
+        description="Text file with names separated by commas or new lines",
+        subtype="FILE_PATH",
+        default="",
+    )
+    scene.riry_name_list_prefix = StringProperty(
+        name="Prefix",
+        description=(
+            "Text added before every name, e.g. FT_, VIS_, ARK_ or UE_ so Generate "
+            "Blendshapes picks the Actions up"
+        ),
+        default="",
+    )
+    scene.riry_check_action_scope = EnumProperty(
         name="Action scope",
         items=(
             ("PREFIXED", "FT_/VIS_/ARK_/UE_", "Only Actions with a blendshape prefix"),
@@ -358,7 +394,7 @@ def register():
         ),
         default="PREFIXED",
     )
-    bpy.types.Scene.riry_check_reference_set = EnumProperty(
+    scene.riry_check_reference_set = EnumProperty(
         name="Expected set",
         description="Also list names from this set that have no Action yet",
         items=(
@@ -370,10 +406,13 @@ def register():
         ),
         default="NONE",
     )
+    scene.riry_unpopulated_items = CollectionProperty(type=RIRY_PG_unpopulated_item)
+    scene.riry_unpopulated_index = IntProperty(default=0)
+    scene.riry_unpopulated_summary = StringProperty(default="")
 
 
 def unregister():
-    for name in ("riry_check_reference_set", "riry_check_action_scope"):
+    for name in _SCENE_PROPERTIES:
         if hasattr(bpy.types.Scene, name):
             delattr(bpy.types.Scene, name)
     for cls in reversed(CLASSES):

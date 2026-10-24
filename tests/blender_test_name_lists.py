@@ -68,6 +68,13 @@ def _write_list(text):
     return handle.name
 
 
+def _import(path, target, prefix=""):
+    scene = bpy.context.scene
+    scene.riry_name_list_path = path
+    scene.riry_name_list_prefix = prefix
+    return _run(bpy.ops.riry.import_name_list, target=target)
+
+
 def _run(op, **kwargs):
     try:
         return op(**kwargs)
@@ -79,12 +86,12 @@ def test_actions_from_text_file_with_prefix():
     rig, _face = _build_scene()
     _select(rig, active=rig)
     path = _write_list("Smile, Frown\nBlink\n\n# note\nSmile\n")
-    result = _run(bpy.ops.riry.import_name_list, filepath=path, target="ACTIONS", prefix="FT_")
+    result = _import(path, "ACTIONS", "FT_")
     assert result == {"FINISHED"}
     assert sorted(a.name for a in bpy.data.actions) == ["FT_Blink", "FT_Frown", "FT_Smile"]
     assert all(a.use_fake_user for a in bpy.data.actions)
     # Re-running skips everything.
-    assert _run(bpy.ops.riry.import_name_list, filepath=path, target="ACTIONS", prefix="FT_") == {"FINISHED"}
+    assert _import(path, "ACTIONS", "FT_") == {"FINISHED"}
     assert len(bpy.data.actions) == 3
 
 
@@ -92,9 +99,9 @@ def test_shape_keys_from_text_file():
     rig, face = _build_scene()
     _select(face, active=face)
     path = _write_list("A,B\nC")
-    assert _run(bpy.ops.riry.import_name_list, filepath=path, target="SHAPE_KEYS") == {"FINISHED"}
+    assert _import(path, "SHAPE_KEYS") == {"FINISHED"}
     assert [k.name for k in face.data.shape_keys.key_blocks] == ["Basis", "A", "B", "C"]
-    assert _run(bpy.ops.riry.import_name_list, filepath=path, target="SHAPE_KEYS") == {"FINISHED"}
+    assert _import(path, "SHAPE_KEYS") == {"FINISHED"}
     assert len(face.data.shape_keys.key_blocks) == 4
 
 
@@ -102,7 +109,7 @@ def test_shape_keys_need_a_selected_mesh():
     rig, _face = _build_scene()
     _select(rig, active=rig)
     path = _write_list("A")
-    assert _run(bpy.ops.riry.import_name_list, filepath=path, target="SHAPE_KEYS") == {"CANCELLED"}
+    assert _import(path, "SHAPE_KEYS") == {"CANCELLED"}
 
 
 def test_shape_key_failure_rolls_back():
@@ -115,7 +122,7 @@ def test_shape_key_failure_rolls_back():
 
     name_lists._create_shape_keys = failing
     try:
-        result = _run(bpy.ops.riry.import_name_list, filepath=_write_list("A,B"), target="SHAPE_KEYS")
+        result = _import(_write_list("A,B"), "SHAPE_KEYS")
     finally:
         name_lists._create_shape_keys = real_create
     assert result == {"CANCELLED"}
@@ -144,12 +151,14 @@ def test_check_reports_exactly_what_is_unfinished():
     scene.riry_check_action_scope = "PREFIXED"
     scene.riry_check_reference_set = "VISEME"
     assert bpy.ops.riry.check_unpopulated() == {"FINISHED"}
-    report = bpy.data.texts[name_lists.REPORT_TEXT_NAME].as_string()
+    items = [(i.kind, i.owner, i.name) for i in scene.riry_unpopulated_items]
 
-    assert "  Face / StillFlat" in report and "Sculpted" not in report
-    assert "Actions still neutral (13):" in report
-    assert "VIS_vrc_v_aa" not in report
-    assert "Missing from VISEME (1):\n  VIS_vrc_v_oh" in report
+    assert ("SHAPE_KEY", "Face", "StillFlat") in items
+    assert not any(name == "Sculpted" for _kind, _owner, name in items)
+    neutral = [name for kind, _owner, name in items if kind == "ACTION"]
+    assert len(neutral) == 13 and "VIS_vrc_v_aa" not in neutral
+    assert [name for kind, _owner, name in items if kind == "MISSING"] == ["VIS_vrc_v_oh"]
+    assert scene.riry_unpopulated_summary == "1 empty shape keys, 13 neutral Actions, 1 missing"
     # The check never deletes anything.
     assert "StillFlat" in face.data.shape_keys.key_blocks
     assert len([a for a in bpy.data.actions if a.name.startswith("VIS_")]) == 14
@@ -160,7 +169,47 @@ def test_check_with_nothing_unfinished():
     _select(face, active=face)
     bpy.context.scene.riry_check_reference_set = "NONE"
     assert bpy.ops.riry.check_unpopulated() == {"FINISHED"}
-    assert "Shape keys with no displacement (0):" in bpy.data.texts[name_lists.REPORT_TEXT_NAME].as_string()
+    scene = bpy.context.scene
+    assert len(scene.riry_unpopulated_items) == 0
+    assert scene.riry_unpopulated_summary == "0 empty shape keys, 0 neutral Actions"
+
+
+def test_import_needs_a_file_path():
+    _build_scene()
+    bpy.context.scene.riry_name_list_path = ""
+    assert not bpy.ops.riry.import_name_list.poll()
+
+
+class _FakeLayout:
+    def __init__(self, calls):
+        self.calls = calls
+
+    def __getattr__(self, name):
+        def record(*args, **kwargs):
+            self.calls.append((name, args, kwargs))
+            if name in ("box", "row", "column"):
+                return self
+            if name == "operator":
+                return type("Button", (), {})()
+            return None
+        return record
+
+
+def test_panel_lives_in_riry_tools_sidebar():
+    panel_cls = name_lists.RIRY_PT_name_lists
+    assert panel_cls.bl_space_type == "VIEW_3D" and panel_cls.bl_region_type == "UI"
+    assert panel_cls.bl_category == "Riry Tools" and panel_cls.bl_parent_id == "RIRY_PT_workflow"
+    _rig, face = _build_scene()
+    _select(face, active=face)
+    face.shape_key_add(name="Basis", from_mix=False)
+    face.shape_key_add(name="Flat", from_mix=False)
+    assert bpy.ops.riry.check_unpopulated() == {"FINISHED"}
+    calls = []
+    panel = type("Panel", (), {"layout": _FakeLayout(calls)})()
+    panel_cls.draw(panel, bpy.context)
+    props = [args[1] for name, args, _kw in calls if name == "prop"]
+    assert {"riry_name_list_path", "riry_name_list_prefix", "riry_check_action_scope", "riry_check_reference_set"} <= set(props)
+    assert any(name == "template_list" for name, _args, _kw in calls)
 
 
 def main():

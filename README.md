@@ -84,20 +84,20 @@ Reference sets: [Meta visemes](https://developers.meta.com/horizon/documentation
 
 ### `riry_name_lists.py`
 
-**Name lists and checks** panel:
+**Name lists and checks**, under **Riry Blend Workflow** in the
+`Riry Tools` sidebar tab. Everything is set and shown in that panel:
 
-- **Actions / Shape keys from text file**: reads names separated by commas
-  or new lines (blank entries and `#` comment lines are ignored, repeated
-  names are reported once). Actions use the same neutral, verified,
-  all-or-nothing creator as the preset buttons; an optional prefix such as
-  `FT_` lets Generate Blendshapes pick them up. Shape keys are added empty to
-  the selected meshes. Existing names are skipped.
-- **Check for unpopulated**: lists shape keys with no displacement (the same
-  test CATS' "Remove Unused" uses) and Actions whose keys are all still
-  neutral, plus, optionally, names from a preset set that have no Action yet.
-  Nothing is deleted. The full list is written to the
-  `Riry_Unpopulated_Report` text (Text Editor), and the first lines are shown
-  in a popup.
+- **Create from text file**: pick the file and an optional prefix in the
+  panel, then click **Actions** or **Shape keys**. Names may be separated by
+  commas or new lines (blank entries and `#` comment lines are ignored,
+  repeated names are reported once). Actions use the same neutral, verified,
+  all-or-nothing creator as the preset buttons; a prefix such as `FT_` lets
+  Generate Blendshapes pick them up. Shape keys are added empty to the
+  selected meshes. Existing names are skipped.
+- **Check for unpopulated**: lists, in the panel, shape keys with no
+  displacement (the same test CATS' "Remove Unused" uses), Actions whose keys
+  are all still neutral, and optionally names from a preset set that have no
+  Action yet. Nothing is deleted.
 
 ## Tests
 

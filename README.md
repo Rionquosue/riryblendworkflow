@@ -102,32 +102,50 @@ Reference sets: [Meta visemes](https://developers.meta.com/horizon/documentation
 ### `riry_arp_generate.py`
 
 **Generate ARP rig**, under **Riry Blend Workflow** in the `Riry Tools`
-sidebar tab. Turns an armature you placed yourself into an Auto-Rig Pro rig:
+sidebar tab. Turns an armature you placed yourself into an Auto-Rig Pro rig,
+for any body plan: biped, quadruped, extra arms or legs, tails, tentacles.
+The rig is built limb by limb from ARP's empty rig, not its human template.
 
-1. Select a bone (Pose or Edit Mode) and pick its **role**: Hips / Root,
-   Spine (any number), Neck (any number), Head, Shoulder, Upper arm, Forearm,
-   Hand, finger metacarpals and joints, Thigh, Shin, Foot, Toes, plus Jaw and
-   Eye when **Add face** is on. **Fill chain** gives the children the rest of
-   the limb (Upper arm → Forearm → Hand, Thigh → Shin → Foot → Toes, ...).
-   Sides come from the bone name (`.L`, `_r`, `Left`...) or else from which
-   side of X the bone sits on; tag one side only and the other is mirrored.
-2. The panel lists exactly what is missing or wrong (no Head, two bones
-   tagged Hand, a `.L` bone sitting on the right, feet facing +Y...). The
-   button stays disabled until the list is empty.
-3. **Generate ARP rig** appends ARP's human rig at the armature's location,
-   sets the spine and neck counts, places each reference bone on its tagged
-   bone (untagged references such as heels, fingers you did not tag and face
-   references follow the nearest placed bone), runs Match to Rig, then moves
-   each mesh's weights onto the ARP deform bones lying along the tagged bone
+1. Select a bone (Pose or Edit Mode) and pick its **role**:
+   - Body: Hips / Root, Spine (any count), Neck (any count), Head.
+   - Face: Jaw, Eye, Muzzle / Snout.
+   - Arm: Shoulder, Upper arm, Forearm, Hand / Front paw, finger metacarpals
+     and joints.
+   - Leg: Upper thigh (makes a 3-bone leg, like ARP's dog), Thigh, Shin,
+     Foot / Paw, Toes.
+   - Tail, Ear and Chain (Spline IK, any count, for tentacles, extra limbs,
+     wings...).
+
+   Limbs are found from the hierarchy, so four Thigh → Shin → Foot runs
+   become four legs, and a chain that branches becomes one Chain per branch.
+   **Fill chain** tags the rest of a limb (Thigh → Shin → Foot → Toes) or
+   repeats Spine/Tail/Ear/Chain down the bones. Sides come from the bone name
+   (`.L`, `_r`, `Left`...) or else from which side of X the limb sits on. If
+   arms, legs or ears are tagged on one side only, the other side is mirrored
+   and takes its weights from the untagged bones that mirror the tagged ones.
+2. The panel shows the limbs it found ("1 spine, 1 head, 4 legs, 1 tail...")
+   and lists exactly what is wrong (a leg with no Foot, two spines, a `.L`
+   bone on the right, unequal ears, feet facing +Y...). The button stays
+   disabled until that list is empty.
+3. Pick **Face**: Standard, Long muzzle (ARP's muzzle controller; the mouth
+   is stretched along the tagged Muzzle / Snout bone so its front reaches the
+   snout tip) or No face.
+4. **Generate ARP rig** adds an ARP limb per tagged limb (extra ones as
+   duplicates), sets bone counts, fingers, 3-bone legs and face options,
+   parents each limb to the reference of its tagged parent bone, places every
+   reference bone on its tagged bone, runs Match to Rig, then moves each
+   mesh's weights onto the ARP deform bones lying along the tagged bone
    (split by nearest bone, e.g. twist/stretch). Untagged bones' weights merge
    into their tagged parent unless **Merge untagged weights** is off. The
    Armature modifiers and parents switch to the new rig and the old armature
    is hidden, not deleted.
 
 Nothing is created until the checks pass; if Auto-Rig Pro fails part way,
-everything it added is removed. Give elbows and knees a slight bend: ARP's IK
-needs it to know which way they fold (the panel warns when one is straight).
-Seam weights still benefit from a smoothing pass afterwards.
+everything it added is removed. Reference bones you did not tag (heels, foot
+banks, eyelids, lips...) follow the nearest placed bone and usually want a
+quick look in ARP's reference edit mode. Give elbows and knees a slight bend:
+ARP's IK needs it to know which way they fold (the panel warns when one is
+straight). Seam weights still benefit from a smoothing pass afterwards.
 
 ## Tests
 

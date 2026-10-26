@@ -45,3 +45,6 @@ jobs:
 
       - name: Name list and unpopulated check tests (headless Blender)
         run: ./blender/blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_name_lists.py
+
+      - name: ARP rig generator tests (headless Blender)
+        run: ./blender/blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_arp_generate.py

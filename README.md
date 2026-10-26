@@ -99,15 +99,46 @@ Reference sets: [Meta visemes](https://developers.meta.com/horizon/documentation
   are all still neutral, and optionally names from a preset set that have no
   Action yet. Nothing is deleted.
 
+### `riry_arp_generate.py`
+
+**Generate ARP rig**, under **Riry Blend Workflow** in the `Riry Tools`
+sidebar tab. Turns an armature you placed yourself into an Auto-Rig Pro rig:
+
+1. Select a bone (Pose or Edit Mode) and pick its **role**: Hips / Root,
+   Spine (any number), Neck (any number), Head, Shoulder, Upper arm, Forearm,
+   Hand, finger metacarpals and joints, Thigh, Shin, Foot, Toes, plus Jaw and
+   Eye when **Add face** is on. **Fill chain** gives the children the rest of
+   the limb (Upper arm → Forearm → Hand, Thigh → Shin → Foot → Toes, ...).
+   Sides come from the bone name (`.L`, `_r`, `Left`...) or else from which
+   side of X the bone sits on; tag one side only and the other is mirrored.
+2. The panel lists exactly what is missing or wrong (no Head, two bones
+   tagged Hand, a `.L` bone sitting on the right, feet facing +Y...). The
+   button stays disabled until the list is empty.
+3. **Generate ARP rig** appends ARP's human rig at the armature's location,
+   sets the spine and neck counts, places each reference bone on its tagged
+   bone (untagged references such as heels, fingers you did not tag and face
+   references follow the nearest placed bone), runs Match to Rig, then moves
+   each mesh's weights onto the ARP deform bones lying along the tagged bone
+   (split by nearest bone, e.g. twist/stretch). Untagged bones' weights merge
+   into their tagged parent unless **Merge untagged weights** is off. The
+   Armature modifiers and parents switch to the new rig and the old armature
+   is hidden, not deleted.
+
+Nothing is created until the checks pass; if Auto-Rig Pro fails part way,
+everything it added is removed. Give elbows and knees a slight bend: ARP's IK
+needs it to know which way they fold (the panel warns when one is straight).
+Seam weights still benefit from a smoothing pass afterwards.
+
 ## Tests
 
 ```sh
 python3 -m unittest discover -s tests -p "test_*.py"
 blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_blank_actions.py
 blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_name_lists.py
+blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_arp_generate.py
 ```
 
-Both run in CI on every push (`.github/workflows/tests.yml`).
+All run in CI on every push (`.github/workflows/tests.yml`).
 
 ## Planned integration
 

@@ -8,7 +8,7 @@ bl_info = {
     "category": "3D View",
 }
 
-from . import arpexport, blendshapes, operators, riry_make_blank_actions, riry_name_lists, ui
+from . import arpexport, blendshapes, operators, riry_arp_generate, riry_make_blank_actions, riry_name_lists, ui
 
 _MODULES = (
     operators,
@@ -17,6 +17,7 @@ _MODULES = (
     riry_make_blank_actions,
     blendshapes,
     riry_name_lists,
+    riry_arp_generate,
 )
 
 

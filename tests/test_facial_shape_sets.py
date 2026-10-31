@@ -98,6 +98,37 @@ class ShapeSetTests(unittest.TestCase):
             "no expected count",
             "\n".join(shape_sets.validate_action_sets({"NEW": ("A",)}, {})),
         )
+        self.assertIn(
+            "'UE_JawLeft' has no mirrored partner",
+            "\n".join(shape_sets.validate_action_sets({"UNIFIED": ("UE_JawLeft",)}, {"UNIFIED": 1})),
+        )
+
+    def test_side_subsets_and_mirror_pairs(self):
+        for set_id, left_count, right_count, centre_count in (
+            ("UNIFIED", 21, 21, 19),
+            ("UNIFIED_FULL", 41, 41, 16),
+        ):
+            names = shape_sets.ACTION_SETS[set_id]
+            sides = [shape_sets.shape_side(name) for name in names]
+            self.assertEqual(
+                (sides.count("LEFT"), sides.count("RIGHT"), sides.count(None)),
+                (left_count, right_count, centre_count),
+                set_id,
+            )
+            left = shape_sets.side_names(names, "LEFT")
+            right = shape_sets.side_names(names, "RIGHT")
+            self.assertEqual(len(left), left_count + centre_count)
+            self.assertEqual(set(left) | set(right), set(names))
+            for source_side in shape_sets.SIDES:
+                pairs = shape_sets.mirror_pairs(names, source_side)
+                self.assertEqual(len(pairs), left_count)
+                for source, target in pairs:
+                    self.assertEqual(shape_sets.shape_side(source), source_side)
+                    self.assertEqual(shape_sets.mirror_shape_name(target), source)
+        self.assertEqual(shape_sets.mirror_shape_name("UE_vrc_ue_TongueLeft"), "UE_vrc_ue_TongueRight")
+        self.assertEqual(shape_sets.mirror_shape_name("UE_vrc_ue_JawOpen"), "UE_vrc_ue_JawOpen")
+        with self.assertRaises(ValueError):
+            shape_sets.mirror_pairs(("UE_EyeWideLeft",), "LEFT")
 
 
 class NameListParserTests(unittest.TestCase):

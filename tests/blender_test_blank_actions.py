@@ -353,16 +353,284 @@ class _FakeLayout:
         return button
 
 
-def test_panel_ue_button_follows_mode():
+def _draw(panel_class):
+    buttons = []
+    panel = type("Panel", (), {"layout": _FakeLayout(buttons)})()
+    panel_class.draw(panel, bpy.context)
+    return buttons
+
+
+def test_each_set_has_its_own_panel():
+    for panel_class in (
+        blank.RIRY_PT_generate_visemes, blank.RIRY_PT_generate_arkit, blank.RIRY_PT_generate_unified,
+    ):
+        assert panel_class.bl_category == "Riry Tools"
+        assert panel_class.bl_parent_id == "RIRY_PT_workflow"
+        assert hasattr(bpy.types, panel_class.bl_idname)
+    assert not hasattr(bpy.types, "RIRY_PT_make_blank_actions")
+    assert [b.action_set for b in _draw(blank.RIRY_PT_generate_visemes)] == ["VISEME"]
+    assert [b.action_set for b in _draw(blank.RIRY_PT_generate_arkit)] == ["ARKIT"]
+
+
+def test_panel_ue_buttons_follow_mode():
     scene = bpy.context.scene
-    for mode, set_id, count in (("CONDENSED", "UNIFIED", 61), ("FULL", "UNIFIED_FULL", 98)):
+    for mode, set_id, count, one_side in (
+        ("CONDENSED", "UNIFIED", 61, 40), ("FULL", "UNIFIED_FULL", 98, 57),
+    ):
         setattr(scene, blank.UE_MODE_PROPERTY, mode)
-        buttons = []
-        panel = type("Panel", (), {"layout": _FakeLayout(buttons)})()
-        blank.RIRY_PT_make_blank_actions.draw(panel, bpy.context)
-        assert [b.action_set for b in buttons] == ["VISEME", "ARKIT", set_id], mode
-        assert buttons[-1].text == f"Create UE blank actions ({count})"
+        buttons = _draw(blank.RIRY_PT_generate_unified)
+        assert [b.idname for b in buttons] == [
+            "riry.make_blank_actions", "riry.make_blank_actions", "riry.make_blank_actions",
+            "riry.mirror_facial_actions", "riry.mirror_facial_actions",
+        ], mode
+        assert all(b.action_set == set_id for b in buttons), mode
+        assert [b.text for b in buttons] == [
+            f"Create UE blank actions ({count})",
+            f"Only Left ({one_side})",
+            f"Only Right ({one_side})",
+            "Generate Right from Left",
+            "Generate Left from Right",
+        ], mode
+        assert [b.side for b in buttons[:3]] == ["ALL", "LEFT", "RIGHT"]
+        assert [b.source_side for b in buttons[3:]] == ["LEFT", "RIGHT"]
     setattr(scene, blank.UE_MODE_PROPERTY, "CONDENSED")
+
+
+# -----------------------------------------------------------------------------
+# One side at a time, and mirroring
+# -----------------------------------------------------------------------------
+
+MIRROR_BONES = {
+    # name: (x position, rotation mode)
+    "c_jawbone.x": (0.0, "QUATERNION"),
+    "c_lips_corner.l": (0.3, "QUATERNION"),
+    "c_lips_corner.r": (-0.3, "QUATERNION"),
+    "c_eyelid_top.l": (0.5, "XYZ"),
+    "c_eyelid_top.r": (-0.5, "XYZ"),
+    "c_cheek_smile.l": (0.4, "AXIS_ANGLE"),
+    "c_cheek_smile.r": (-0.4, "AXIS_ANGLE"),
+}
+
+
+def _build_mirror_rig(extra_face_bones=()):
+    _reset_file()
+    scene = bpy.context.scene
+    data = bpy.data.armatures.new("MirrorData")
+    rig = bpy.data.objects.new("MirrorRig", data)
+    scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+
+    bpy.ops.object.mode_set(mode="EDIT")
+    face = data.collections.new("Face")
+    data.collections.new("Body")
+    bones = dict(MIRROR_BONES)
+    bones.update({name: (0.7, "QUATERNION") for name in extra_face_bones})
+    for name, (x, _mode) in bones.items():
+        bone = data.edit_bones.new(name)
+        bone.head = (x, 0.0, 0.0)
+        bone.tail = (x, 0.0, 0.2)
+        face.assign(bone)
+    body = data.edit_bones.new("spine")
+    body.tail = (0.0, 0.0, 1.0)
+    data.collections["Body"].assign(body)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    for name, (_x, mode) in bones.items():
+        rig.pose.bones[name].rotation_mode = mode
+    # Hidden things Copy Pose would otherwise skip; all must be restored.
+    face.is_visible = False
+    blank._hide_owners(rig.pose.bones["c_lips_corner.r"])[-1].hide = True
+    blank._select_owner(rig.pose.bones["spine"]).select = True
+    rig.pose.bones["c_eyelid_top.r"].location = (0.0, 0.05, 0.0)  # Non-neutral user pose.
+    scene.frame_set(4)
+    return rig
+
+
+def _display_state(rig):
+    return (
+        {pb.name: blank._select_owner(pb).select for pb in rig.pose.bones},
+        {pb.name: [o.hide for o in blank._hide_owners(pb)] for pb in rig.pose.bones},
+        {c.name: c.is_visible for c in rig.data.collections_all},
+        rig.mode,
+        bpy.context.view_layer.objects.active.name,
+    )
+
+
+def _ue(name):
+    return bpy.data.actions.get("UE_vrc_ue_" + name)
+
+
+def _curve(action, data_path, index):
+    for fcurve in blank._action_fcurves(action, action.slots[0]):
+        if fcurve.data_path == data_path and fcurve.array_index == index:
+            return fcurve
+    raise AssertionError(f"{action.name} has no {data_path}[{index}]")
+
+
+def _set_key(action, bone, channel, index, value, frame=None):
+    fcurve = _curve(action, f'pose.bones["{bone}"].{channel}', index)
+    if frame is None:
+        fcurve.keyframe_points[0].co[1] = value
+    else:
+        fcurve.keyframe_points.insert(frame, value)
+    fcurve.update()
+
+
+def _key_value(action, bone, channel, index, frame):
+    return _curve(action, f'pose.bones["{bone}"].{channel}', index).evaluate(frame)
+
+
+def _run_mirror(set_id, source_side):
+    try:
+        return bpy.ops.riry.mirror_facial_actions(action_set=set_id, source_side=source_side)
+    except RuntimeError:
+        return {"CANCELLED"}
+
+
+def _run_side(set_id, side):
+    try:
+        return bpy.ops.riry.make_blank_actions(action_set=set_id, side=side)
+    except RuntimeError:
+        return {"CANCELLED"}
+
+
+def test_only_one_side_creates_that_side_and_centre():
+    _build_mirror_rig()
+    for set_id in ("UNIFIED", "UNIFIED_FULL"):
+        for side, other in (("LEFT", "Right"), ("RIGHT", "Left")):
+            for action in list(bpy.data.actions):
+                bpy.data.actions.remove(action)
+            assert _run_side(set_id, side) == {"FINISHED"}, (set_id, side)
+            names = {action.name for action in bpy.data.actions}
+            assert names == set(shape_sets.side_names(shape_sets.ACTION_SETS[set_id], side))
+            assert not any(name.endswith(other) for name in names)
+            assert "UE_vrc_ue_JawOpen" in names
+    assert _run_side("VISEME", "LEFT") == {"CANCELLED"}
+
+
+def test_right_from_left_mirrors_with_blender_flip():
+    rig = _build_mirror_rig()
+    assert _run_side("UNIFIED", "LEFT") == {"FINISHED"}
+    frame = bpy.context.scene.frame_current
+    jaw = _ue("JawLeft")
+    _set_key(jaw, "c_jawbone.x", "location", 0, 0.3)
+    _set_key(jaw, "c_jawbone.x", "location", 0, 0.6, frame=12)  # A second frame.
+    smile = _ue("MouthSmileLeft")
+    for index, value in enumerate((0.01, 0.02, 0.03)):
+        _set_key(smile, "c_lips_corner.l", "location", index, value)
+    _set_key(smile, "c_eyelid_top.l", "rotation_euler", 2, 0.25)
+    before_display = _display_state(rig)
+    before_pose = _rig_state(rig)
+    before_count = len(bpy.data.actions)
+
+    assert _run_mirror("UNIFIED", "LEFT") == {"FINISHED"}
+    assert len(bpy.data.actions) == before_count + 21
+    assert _display_state(rig) == before_display
+    assert _rig_state(rig) == before_pose
+
+    jaw_right = _ue("JawRight")
+    assert jaw_right.use_fake_user
+    assert abs(_key_value(jaw_right, "c_jawbone.x", "location", 0, frame) + 0.3) < 1e-5
+    assert abs(_key_value(jaw_right, "c_jawbone.x", "location", 0, 12) + 0.6) < 1e-5
+    assert len(_curve(jaw_right, 'pose.bones["c_jawbone.x"].location', 1).keyframe_points) == 2
+
+    smile_right = _ue("MouthSmileRight")
+    for index, value in enumerate((-0.01, 0.02, 0.03)):
+        assert abs(_key_value(smile_right, "c_lips_corner.r", "location", index, frame) - value) < 1e-5
+        assert abs(_key_value(smile_right, "c_lips_corner.l", "location", index, frame)) < 1e-5
+    assert abs(_key_value(smile_right, "c_eyelid_top.r", "rotation_euler", 2, frame) + 0.25) < 1e-5
+    # Every face control is keyed, with each bone's own rotation channel.
+    paths = {fc.data_path for fc in blank._action_fcurves(smile_right, smile_right.slots[0])}
+    assert 'pose.bones["c_cheek_smile.r"].rotation_axis_angle' in paths
+    assert 'pose.bones["c_cheek_smile.r"].rotation_quaternion' not in paths
+    assert len(paths) == len(MIRROR_BONES) * 3
+    # The Left originals are untouched.
+    assert abs(_key_value(jaw, "c_jawbone.x", "location", 0, frame) - 0.3) < 1e-5
+
+    # Running again skips everything that now exists.
+    names = sorted(action.name for action in bpy.data.actions)
+    assert _run_mirror("UNIFIED", "LEFT") == {"FINISHED"}
+    assert sorted(action.name for action in bpy.data.actions) == names
+
+
+def test_left_from_right_and_pose_mode_kept():
+    rig = _build_mirror_rig()
+    assert _run_side("UNIFIED_FULL", "RIGHT") == {"FINISHED"}
+    _set_key(_ue("EyeClosedRight"), "c_eyelid_top.r", "location", 2, -0.04)
+    bpy.ops.object.mode_set(mode="POSE")
+    before_display = _display_state(rig)
+    assert _run_mirror("UNIFIED_FULL", "RIGHT") == {"FINISHED"}
+    assert _display_state(rig) == before_display
+    assert rig.mode == "POSE"
+    frame = bpy.context.scene.frame_current
+    assert abs(_key_value(_ue("EyeClosedLeft"), "c_eyelid_top.l", "location", 2, frame) + 0.04) < 1e-5
+    assert all(_ue(name.removeprefix("UE_vrc_ue_")) for name in shape_sets.ACTION_SETS["UNIFIED_FULL"])
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def test_mirror_aborts_when_a_bone_has_no_partner():
+    rig = _build_mirror_rig(extra_face_bones=("c_nose_tip.l",))
+    assert _run_side("UNIFIED", "LEFT") == {"FINISHED"}
+    names = sorted(action.name for action in bpy.data.actions)
+    before = (_display_state(rig), _rig_state(rig))
+    assert _run_mirror("UNIFIED", "LEFT") == {"CANCELLED"}
+    assert sorted(action.name for action in bpy.data.actions) == names
+    assert (_display_state(rig), _rig_state(rig)) == before
+    try:
+        blank._mirror_action_set(bpy.context, "UNIFIED", "LEFT")
+    except blank.RiryActionError as error:
+        assert '"c_nose_tip.l"' in str(error) and '"c_nose_tip.r"' in str(error), error
+    else:
+        raise AssertionError("mirroring should have aborted")
+
+
+def test_mirror_aborts_when_a_keyed_bone_has_no_partner():
+    rig = _build_mirror_rig()
+    assert _run_side("UNIFIED", "LEFT") == {"FINISHED"}
+    # A non-face bone keyed in one source Action must also have a partner.
+    bpy.ops.object.mode_set(mode="EDIT")
+    bone = rig.data.edit_bones.new("tail_tip.l")
+    bone.tail = (0.0, 1.0, 0.0)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    rig.animation_data_create().action = _ue("JawLeft")
+    rig.pose.bones["tail_tip.l"].keyframe_insert("location", frame=4)
+    rig.animation_data.action = None
+    names = sorted(action.name for action in bpy.data.actions)
+    assert _run_mirror("UNIFIED", "LEFT") == {"CANCELLED"}
+    assert sorted(action.name for action in bpy.data.actions) == names
+
+
+def test_mirror_aborts_when_sources_are_missing():
+    _build_mirror_rig()
+    assert _run_side("UNIFIED", "RIGHT") == {"FINISHED"}
+    names = sorted(action.name for action in bpy.data.actions)
+    assert _run_mirror("UNIFIED", "LEFT") == {"CANCELLED"}
+    assert sorted(action.name for action in bpy.data.actions) == names
+
+
+def test_mirror_failure_rolls_back_everything():
+    rig = _build_mirror_rig()
+    assert _run_side("UNIFIED", "LEFT") == {"FINISHED"}
+    names = sorted(action.name for action in bpy.data.actions)
+    before = (_display_state(rig), _rig_state(rig))
+    original = blank._paste_flipped
+    calls = {"count": 0}
+
+    def flaky(*args):
+        calls["count"] += 1
+        if calls["count"] == 6:
+            raise RuntimeError("injected failure")
+        original(*args)
+
+    blank._paste_flipped = flaky
+    try:
+        assert _run_mirror("UNIFIED", "LEFT") == {"CANCELLED"}
+    finally:
+        blank._paste_flipped = original
+    assert calls["count"] == 6
+    assert sorted(action.name for action in bpy.data.actions) == names
+    assert (_display_state(rig), _rig_state(rig)) == before
 
 
 def test_unregister_removes_scene_property():

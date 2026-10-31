@@ -59,8 +59,9 @@ Both feature panels are grouped beneath **Riry Blend Workflow** in the shared
 ### `riry_make_blank_actions.py`
 
 Creates neutral, editable Action templates keyed only on Auto-Rig Pro facial
-controllers. It provides buttons for 15 VRChat visemes, 52 ARKit shapes, and
-Unified Expressions in one of two modes:
+controllers. Each set has its own section under **Riry Tools**:
+**Generate Visemes** (15 VRChat visemes), **Generate ARKit** (52 shapes), and
+**Generate Unified Expressions**, which works in one of two modes:
 
 - **Condensed** (default): the 61 yellow-highlighted essential Unified
   Expressions from the supplied worksheet.
@@ -68,6 +69,21 @@ Unified Expressions in one of two modes:
   interfaces (the four throat/neck shapes marked "unused by all interfaces"
   are left out). Blended Shapes are excluded because they only combine Base
   Shapes to save synced parameters.
+
+The Unified Expressions section can also work one side at a time:
+
+- **Only Left / Only Right** create blank Actions for that side's shapes plus
+  the shapes with no side (JawOpen, TongueOut, ...): 40 in Condensed, 57 in
+  Full.
+- **Generate Right from Left / Generate Left from Right** create each missing
+  opposite-side Action by mirroring the finished one with Blender's own Copy
+  Pose and Paste X-Flipped Pose, keyed on the same frames. Before anything is
+  created, every source Action must exist and every face control and keyed
+  bone must have a left/right partner by Blender's name flipping (`.l`/`.r`,
+  `_L`/`_R`, `Left`/`Right`, ...); otherwise the run aborts and names the
+  bones. Source Actions may only key bone transforms. Hidden bones and bone
+  collections are shown for the copy and hidden again afterwards; the rig's
+  pose, selection and mode are restored, but the pose clipboard is replaced.
 
 Existing Actions are skipped rather than overwritten, so running Full after
 Condensed only adds the missing shapes. Generated Actions use fake users so

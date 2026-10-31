@@ -290,9 +290,53 @@ EXPECTED_COUNTS = {
     "UNIFIED_FULL": 98,
 }
 
+# Sets whose sided shapes (names ending in Left/Right) can be generated one side
+# at a time and mirrored to the other side.
+SIDED_SETS = ("UNIFIED", "UNIFIED_FULL")
+SIDES = ("LEFT", "RIGHT")
+_SIDE_SUFFIXES = {"LEFT": "Left", "RIGHT": "Right"}
+
 # Blender 4.5 limits ID names to 63 bytes; longer names are silently truncated.
 MAX_ACTION_NAME_BYTES = 63
 _ACTION_NAME_PATTERN = re.compile(r"^[A-Za-z0-9_]+$")
+
+
+def shape_side(name):
+    """Return "LEFT", "RIGHT", or None for a shape or Action name."""
+    for side, suffix in _SIDE_SUFFIXES.items():
+        if name.endswith(suffix):
+            return side
+    return None
+
+
+def other_side(side):
+    return "RIGHT" if side == "LEFT" else "LEFT"
+
+
+def mirror_shape_name(name):
+    """Swap a trailing Left/Right; names without a side are returned unchanged."""
+    side = shape_side(name)
+    if side is None:
+        return name
+    return name[: -len(_SIDE_SUFFIXES[side])] + _SIDE_SUFFIXES[other_side(side)]
+
+
+def side_names(names, side):
+    """Names for one side plus every name that has no side, in table order."""
+    return tuple(name for name in names if shape_side(name) in (side, None))
+
+
+def mirror_pairs(names, source_side):
+    """(source, target) pairs that mirror ``source_side`` names onto the other side."""
+    present = set(names)
+    pairs = []
+    for name in names:
+        if shape_side(name) == source_side:
+            target = mirror_shape_name(name)
+            if target not in present:
+                raise ValueError(f"{name!r} has no mirrored partner {target!r}")
+            pairs.append((name, target))
+    return tuple(pairs)
 
 
 def validate_action_sets(action_sets=None, expected_counts=None):
@@ -320,6 +364,8 @@ def validate_action_sets(action_sets=None, expected_counts=None):
                 problems.append(f"{set_id}: invalid characters in {name!r}")
             if len(name.encode("utf-8")) > MAX_ACTION_NAME_BYTES:
                 problems.append(f"{set_id}: {name!r} exceeds {MAX_ACTION_NAME_BYTES} bytes")
+            if set_id in SIDED_SETS and shape_side(name) and mirror_shape_name(name) not in names:
+                problems.append(f"{set_id}: {name!r} has no mirrored partner")
 
     return problems
 

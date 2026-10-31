@@ -10,9 +10,17 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - blender_version: "4.5.15"
+            blender_series: "4.5"
+          - blender_version: "5.1.2"
+            blender_series: "5.1"
     env:
-      BLENDER_VERSION: "4.5.15"
-      BLENDER_SERIES: "4.5"
+      BLENDER_VERSION: ${{ matrix.blender_version }}
+      BLENDER_SERIES: ${{ matrix.blender_series }}
 
     steps:
       - name: Checkout repository

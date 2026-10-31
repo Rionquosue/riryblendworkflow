@@ -202,6 +202,14 @@ def _restore_scene_props(scene, saved):
             pass
 
 
+def _arp_addon_preferences(context):
+    """Return Auto-Rig Pro's add-on preferences for extension or legacy installs."""
+    for key, addon in context.preferences.addons.items():
+        if key in ('auto_rig_pro', 'auto_rig_pro-master') or key.endswith('.auto_rig_pro'):
+            return addon.preferences
+    return None
+
+
 def _set_if_present(owner, name, value):
     if hasattr(owner, name):
         try:
@@ -210,25 +218,6 @@ def _set_if_present(owner, name, value):
         except Exception:
             return False
     return False
-
-
-def _configure_arp_action_list(scene, action):
-    """Best-effort configuration of ARP's Actions Manager for one action."""
-    _set_if_present(scene, 'arp_export_use_actlist', True)
-
-    if not hasattr(scene, 'arp_export_actlist'):
-        return
-
-    try:
-        actlist = scene.arp_export_actlist
-        actlist.clear()
-        container = actlist.add()
-        if hasattr(container, 'actions'):
-            item = container.actions.add()
-            if hasattr(item, 'action'):
-                item.action = action
-    except Exception as exc:
-        _log(f"Could not constrain ARP action list: {exc}")
 
 
 def _configure_arp_for_scratch(scene, profile, action):
@@ -253,9 +242,9 @@ def _configure_arp_for_scratch(scene, profile, action):
     _set_if_present(scene, 'arp_export_act_name', 'DEFAULT')
     _set_if_present(scene, 'arp_simplify_fac', 0.0)
     _set_if_present(scene, 'arp_ge_bake_sample', 1.0)
-    # Do not clear or rewrite ARP's Actions Manager collection here. The source
-    # action is made active and marked for export, but the user's saved action
-    # lists remain untouched. Extra actions in the scratch FBX are harmless.
+    # Export only the active action (ACT_JawOpen) and leave the user's saved
+    # Actions Manager lists untouched by bypassing them for this export.
+    _set_if_present(scene, 'arp_bake_only_active', True)
     _set_if_present(scene, 'arp_export_use_actlist', False)
 
 
@@ -791,15 +780,16 @@ def _prepare_session(context, props):
         'arp_bake_type', 'arp_export_separate_fbx', 'arp_frame_range_type',
         'arp_export_start_frame', 'arp_export_end_frame', 'arp_export_act_name',
         'arp_simplify_fac', 'arp_ge_bake_sample', 'arp_export_use_actlist',
+        'arp_bake_only_active',
     ]
     saved_scene_props = _save_scene_props(scene, arp_prop_names)
 
     addon_prefs = None
     old_show_popup = None
     try:
-        addon = context.preferences.addons.get('auto_rig_pro')
-        if addon and hasattr(addon.preferences, 'show_export_popup'):
-            addon_prefs = addon.preferences
+        prefs = _arp_addon_preferences(context)
+        if prefs is not None and hasattr(prefs, 'show_export_popup'):
+            addon_prefs = prefs
             old_show_popup = addon_prefs.show_export_popup
             addon_prefs.show_export_popup = False
     except Exception:
@@ -889,7 +879,7 @@ class RIRY_PG_ARPExport(PropertyGroup):
             ('UNITY', "Unity", "Use Auto-Rig Pro's Unity engine profile"),
             ('UNREAL', "Unreal Engine", "Use Auto-Rig Pro's Unreal Engine profile"),
             ('GODOT', "Godot", "Use Auto-Rig Pro's Godot engine profile"),
-            ('OTHER', "Others", "Use Auto-Rig Pro's Others engine profile"),
+            ('OTHERS', "Others", "Use Auto-Rig Pro's Others engine profile"),
         ],
         default='CURRENT',
     )
@@ -919,6 +909,21 @@ class RIRY_PG_ARPExport(PropertyGroup):
         name="Better FBX Preset",
         description="Saved Blender operator preset for Better FBX Exporter",
         items=_betterfbx_preset_items,
+    )
+
+    last_export_path: StringProperty(
+        name="Last Export",
+        description="Better FBX file written by the last export; Quick Export reuses it",
+        subtype='FILE_PATH',
+        default="",
+    )
+
+    last_smooth_iterations: IntProperty(
+        name="Quick Smoothing Steps",
+        description="Seam smoothing steps Quick Export applies; updated by each normal export",
+        min=0,
+        max=30,
+        default=0,
     )
 
     status: StringProperty(default="", options={'HIDDEN'})
@@ -1051,9 +1056,13 @@ class RIRY_OT_ExportJawFBX(Operator):
             self.report({'ERROR'}, "Better FBX Importer & Exporter is not enabled.")
             return {'CANCELLED'}
 
-        blend_dir = bpy.path.abspath('//') if bpy.data.filepath else os.path.expanduser('~')
-        armature = _SESSION.get('preview_armature')
-        self.filepath = os.path.join(blend_dir, f"{armature.name}.fbx")
+        props = context.scene.riry_arp_export
+        if props.last_export_path:
+            self.filepath = bpy.path.abspath(props.last_export_path)
+        else:
+            blend_dir = bpy.path.abspath('//') if bpy.data.filepath else os.path.expanduser('~')
+            armature = _SESSION.get('preview_armature')
+            self.filepath = os.path.join(blend_dir, f"{armature.name}.fbx")
         context.window_manager.fileselect_add(self)
         return {'RUNNING_MODAL'}
 
@@ -1069,7 +1078,50 @@ class RIRY_OT_ExportJawFBX(Operator):
             _log(traceback.format_exc())
             return {'CANCELLED'}
 
+        props.last_export_path = filepath
+        props.last_smooth_iterations = props.smooth_iterations
         _cleanup_preview(delete_scratch=True, restore_source=True)
+        self.report({'INFO'}, f"Exported: {filepath}")
+        return {'FINISHED'}
+
+
+class RIRY_OT_QuickJawExport(Operator):
+    bl_idname = "riry.quick_jaw_export"
+    bl_label = "Quick Export"
+    bl_description = (
+        "Run the whole loop in one click: ARP scratch export, re-import, seam smoothing "
+        "with the remembered step count, and Better FBX export to the last path. "
+        "Manual Weight Paint tweaks are not repeated"
+    )
+    bl_options = {'REGISTER'}
+
+    @classmethod
+    def poll(cls, context):
+        props = context.scene.riry_arp_export
+        return props.workflow_state == 'NONE' and bool(props.last_export_path)
+
+    def execute(self, context):
+        props = context.scene.riry_arp_export
+        filepath = bpy.path.ensure_ext(bpy.path.abspath(props.last_export_path), '.fbx')
+        try:
+            if not _operator_exists('better_export.fbx'):
+                raise RuntimeError("Better FBX Importer & Exporter is not enabled.")
+            _prepare_session(context, props)
+            # Apply directly so a smoothing error stops the export instead of
+            # only being shown in the status line.
+            _apply_smoothing(props.last_smooth_iterations)
+            props.smooth_iterations = props.last_smooth_iterations
+            _safe_mode_object()
+            _export_with_betterfbx(filepath, props.betterfbx_preset)
+        except Exception as exc:
+            self.report({'ERROR'}, f"Quick Export failed: {exc}")
+            _log(traceback.format_exc())
+            _cleanup_preview(delete_scratch=True, restore_source=True)
+            props.status = f"Quick Export failed: {exc}"
+            return {'CANCELLED'}
+
+        _cleanup_preview(delete_scratch=True, restore_source=True)
+        props.status = f"Quick exported: {filepath}"
         self.report({'INFO'}, f"Exported: {filepath}")
         return {'FINISHED'}
 
@@ -1091,6 +1143,14 @@ class RIRY_PT_ARPExport(Panel):
             layout.prop(props, 'arp_profile')
             layout.label(text=f"Preview action: {TARGET_ACTION_NAME}")
             layout.operator('riry.prepare_jaw_preview', icon='ARMATURE_DATA')
+
+            quick = layout.box()
+            quick.label(text="Quick Export (repeat last export)")
+            quick.prop(props, 'last_export_path', text="")
+            row = quick.row(align=True)
+            row.prop(props, 'last_smooth_iterations', text="Steps")
+            row.prop(props, 'betterfbx_preset', text="")
+            quick.operator('riry.quick_jaw_export', icon='EXPORT')
             if props.status:
                 layout.separator()
                 layout.label(text=props.status, icon='INFO')
@@ -1137,6 +1197,7 @@ classes = (
     RIRY_OT_ManualJawTweak,
     RIRY_OT_CancelJawWorkflow,
     RIRY_OT_ExportJawFBX,
+    RIRY_OT_QuickJawExport,
     RIRY_PT_ARPExport,
 )
 

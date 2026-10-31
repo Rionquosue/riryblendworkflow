@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - blender_version: "4.5.15"
+            blender_series: "4.5"
+          - blender_version: "5.1.2"
+            blender_series: "5.1"
+    env:
+      BLENDER_VERSION: ${{ matrix.blender_version }}
+      BLENDER_SERIES: ${{ matrix.blender_series }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Shape table tests (plain Python)
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Cache Blender
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+
+      - name: Download Blender
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o blender.tar.xz \
+            "https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          mkdir blender
+          tar -xf blender.tar.xz -C blender --strip-components=1
+          rm blender.tar.xz
+
+      - name: Install Blender runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+
+      - name: Blank Action creator tests (headless Blender)
+        run: ./blender/blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_blank_actions.py
+
+      - name: Name list and unpopulated check tests (headless Blender)
+        run: ./blender/blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_name_lists.py
+
+      - name: ARP rig generator tests (headless Blender)
+        run: ./blender/blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_arp_generate.py

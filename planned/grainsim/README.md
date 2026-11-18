@@ -1,0 +1,7 @@
+# Planned: grain solver (grainsim)
+
+Planning material for a GPU particle solver for sand, grains, liquids and semisolids, run by Riry Tools as a separate process. Nothing here is implemented yet.
+
+- [concept-sheet.md](concept-sheet.md): the design (goals, architecture, GPU backend, solver, data contract, Blender side, precision, tests, phases, reading list). Exported from the shared concept-sheet doc; the doc is the editable original.
+- [architecture.png](architecture.png): the architecture diagram from the concept sheet.
+- [extracts/](extracts/README.md): one extract per reference in the reading list, with its key equations and takeaways for this solver.

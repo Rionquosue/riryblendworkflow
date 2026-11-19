@@ -16,8 +16,8 @@ Equations were transcribed from text extracted from PDFs, which scrambles fracti
 | [CD-MPM (Wolper et al. 2019)](01-tearing/wolper-2019-cd-mpm.md) | Read |
 | [AnisoMPM (Wolper et al. 2020)](01-tearing/wolper-2020-anisompm.md) | Read |
 | [Graph-based FEM fracture (Mandal et al. 2023)](01-tearing/mandal-2023-graph-fem-fracture.md) | Read |
-| [Ductile fracture (O'Brien et al. 2002)](01-tearing/obrien-2002-ductile-fracture.md) | ⚠️ Recalled |
-| [Adaptive tearing of thin sheets (Pfaff et al. 2014)](01-tearing/pfaff-2014-adaptive-tearing-thin-sheets.md) | ⚠️ Recalled |
+| [Ductile fracture (O'Brien et al. 2002)](01-tearing/obrien-2002-ductile-fracture.md) | Read |
+| [Adaptive tearing of thin sheets (Pfaff et al. 2014)](01-tearing/pfaff-2014-adaptive-tearing-thin-sheets.md) | Read |
 
 ## 2. FLIP liquids and grain-based liquids
 

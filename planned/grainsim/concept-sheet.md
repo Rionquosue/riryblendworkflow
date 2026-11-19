@@ -265,7 +265,7 @@ These set the physics behind the friction model: how two grains press and slide 
 
 | Reference | Year | What to take from it |
 | --- | --- | --- |
-| [A discrete numerical model for granular assemblies](https://doi.org/10.1680/geot.1979.29.1.47) — Cundall, Strack, Géotechnique 29(1) | 1979 | The founding discrete element method (DEM) paper: normal and shear contact forces between grains, checked against experiment |
+| [TinyDEM: Minimal Open Granular DEM Code with Sliding, Rolling and Twisting Friction](https://arxiv.org/abs/2507.12610) — Vetter, Computer Physics Communications 320 | 2025 | An open, readable discrete element method (DEM) code: Hertz–Mindlin contacts with sliding, rolling and twisting friction, and the full stick-or-slip spring update per contact |
 | [Contact Mechanics](https://find.library.upenn.edu/catalog/9977080545503681) — K. L. Johnson, Cambridge University Press | 1985 | The reference for Hertz contact pressure and Mindlin's tangential (sticking and slipping) contact |
 | [A constitutive law for dense granular flows](https://arxiv.org/abs/cond-mat/0612110) — Jop, Forterre, Pouliquen, Nature 441 | 2006 | The μ(I) law: friction that rises with shear rate, the standard model for flowing sand |
 | Soil mechanics and plastic analysis or limit design — Drucker, Prager, Quarterly of Applied Mathematics 10(2) ([summary](https://ansyshelp.ansys.com/public/views/secured/corp/v261/en/ans_arch/arch_undclassicdp.html)) | 1952 | The Drucker–Prager yield criterion, a smooth Mohr–Coulomb, applied to slopes and bearing capacity |

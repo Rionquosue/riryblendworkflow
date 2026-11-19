@@ -33,7 +33,7 @@ Equations were transcribed from text extracted from PDFs, which scrambles fracti
 
 | Extract | Source |
 | --- | --- |
-| [Discrete element method (Cundall, Strack 1979)](03-bearing-shear-contact/cundall-strack-1979-dem.md) | ⚠️ Recalled, checked against Wikipedia |
+| [TinyDEM: grain contacts with sliding, rolling and twisting friction (Vetter 2025)](03-bearing-shear-contact/vetter-2025-tinydem.md) | Read |
 | [Contact Mechanics (Johnson 1985)](03-bearing-shear-contact/johnson-1985-contact-mechanics.md) | Hertz part read (Wikipedia); Mindlin part ⚠️ recalled |
 | [μ(I) rheology (Jop et al. 2006)](03-bearing-shear-contact/jop-2006-mu-i-rheology.md) | Read |
 | [Drucker–Prager criterion (1952)](03-bearing-shear-contact/drucker-prager-1952-yield-criterion.md) | ANSYS summary read; equations ⚠️ standard forms |

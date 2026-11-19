@@ -12,12 +12,3 @@ blender_version_min = "4.5.0"
 license = [
   "SPDX:GPL-3.0-or-later",
 ]
-
-[build]
-# Blender's defaults plus planning documents, which are not part of the add-on.
-paths_exclude_pattern = [
-  "__pycache__/",
-  ".*",
-  "/*.zip",
-  "/planned/",
-]

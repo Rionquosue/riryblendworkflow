@@ -4,7 +4,7 @@ Every distinct formula from the reference extracts in [extracts/](extracts/READM
 
 Formulas from sources marked ⚠️ in the source list were written from knowledge rather than transcribed, and blocks marked ⚠️ have a known transcription ambiguity. Check those against the original before implementing; check every formula against its source before it goes into code.
 
-Redundant formulas (those superseded by a more accurate or more efficient one in the same role) have been removed; see [formulatable-removed.md](formulatable-removed.md) for what was removed and why.
+Redundant formulas (those superseded by a more accurate or more efficient one in the same role) have been removed, but alternative methods the solver may offer as options are kept side by side (for example the PIC, FLIP and APIC transfer schemes); see [formulatable-removed.md](formulatable-removed.md) for what was removed and why.
 
 ## 1. Index
 
@@ -71,30 +71,33 @@ Redundant formulas (those superseded by a more accurate or more efficient one in
 - [F49. Ghost-fluid free surface](#f49-ghost-fluid-free-surface)
 - [F50. Surface tension pressure jump](#f50-surface-tension-pressure-jump)
 - [F51. MPM governing equations](#f51-mpm-governing-equations)
-- [F52. APIC particle to grid](#f52-apic-particle-to-grid)
-- [F53. APIC grid to particle](#f53-apic-grid-to-particle)
-- [F54. SPH field interpolation](#f54-sph-field-interpolation)
-- [F55. SPH pressure force for mixed sizes](#f55-sph-pressure-force-for-mixed-sizes)
-- [F56. SPH artificial viscosity](#f56-sph-artificial-viscosity)
-- [F57. Mixed-size neighbour criterion](#f57-mixed-size-neighbour-criterion)
-- [F58. Adaptive character field](#f58-adaptive-character-field)
-- [F59. Split and merge rule](#f59-split-and-merge-rule)
-- [F60. Collider pre-subdivision criterion](#f60-collider-pre-subdivision-criterion)
+- [F52. PIC and FLIP particle to grid](#f52-pic-and-flip-particle-to-grid)
+- [F53. PIC and FLIP grid to particle](#f53-pic-and-flip-grid-to-particle)
+- [F54. PIC fraction from viscosity](#f54-pic-fraction-from-viscosity)
+- [F55. APIC particle to grid](#f55-apic-particle-to-grid)
+- [F56. APIC grid to particle](#f56-apic-grid-to-particle)
+- [F57. SPH field interpolation](#f57-sph-field-interpolation)
+- [F58. SPH pressure force for mixed sizes](#f58-sph-pressure-force-for-mixed-sizes)
+- [F59. SPH artificial viscosity](#f59-sph-artificial-viscosity)
+- [F60. Mixed-size neighbour criterion](#f60-mixed-size-neighbour-criterion)
+- [F61. Adaptive character field](#f61-adaptive-character-field)
+- [F62. Split and merge rule](#f62-split-and-merge-rule)
+- [F63. Collider pre-subdivision criterion](#f63-collider-pre-subdivision-criterion)
 
 **E. Neighbour search**
 
-- [F61. Uniform grid cell index](#f61-uniform-grid-cell-index)
-- [F62. Morton Z-order key](#f62-morton-z-order-key)
-- [F63. Counting sort offsets](#f63-counting-sort-offsets)
-- [F64. Neighbour index delta encoding](#f64-neighbour-index-delta-encoding)
+- [F64. Uniform grid cell index](#f64-uniform-grid-cell-index)
+- [F65. Morton Z-order key](#f65-morton-z-order-key)
+- [F66. Counting sort offsets](#f66-counting-sort-offsets)
+- [F67. Neighbour index delta encoding](#f67-neighbour-index-delta-encoding)
 
 **F. Floating-point precision**
 
-- [F65. Rounding error model and machine epsilon](#f65-rounding-error-model-and-machine-epsilon)
-- [F66. Kahan compensated summation](#f66-kahan-compensated-summation)
-- [F67. Fused multiply-add](#f67-fused-multiply-add)
-- [F68. Floating-point step size](#f68-floating-point-step-size)
-- [F69. Reproducible summation by pre-rounding](#f69-reproducible-summation-by-pre-rounding)
+- [F68. Rounding error model and machine epsilon](#f68-rounding-error-model-and-machine-epsilon)
+- [F69. Kahan compensated summation](#f69-kahan-compensated-summation)
+- [F70. Fused multiply-add](#f70-fused-multiply-add)
+- [F71. Floating-point step size](#f71-floating-point-step-size)
+- [F72. Reproducible summation by pre-rounding](#f72-reproducible-summation-by-pre-rounding)
 
 ## 2. Body
 
@@ -834,7 +837,49 @@ $$\frac{D\rho}{Dt} + \rho\nabla\cdot v = 0, \qquad \rho\frac{Dv}{Dt} = \nabla\cd
 
 ---
 
-#### F52. APIC particle to grid
+#### F52. PIC and FLIP particle to grid
+
+---
+
+**Purpose:** Transfer particle velocities to the grid as a normalised weighted average.
+
+**Formula:**
+
+$$u_{i+1/2,j,k} = \frac{\sum_p u_p\,k(x_p - x_{i+1/2,j,k})}{\sum_p k(x_p - x_{i+1/2,j,k})}, \qquad k(x,y,z) = h\!\left(\tfrac{x}{\Delta x}\right)h\!\left(\tfrac{y}{\Delta x}\right)h\!\left(\tfrac{z}{\Delta x}\right), \quad h(r) = \max(0,\,1 - \lvert r\rvert)$$
+
+**Summary:** Shared first half of the PIC and FLIP schemes (APIC uses its own transfer). Accumulate numerator and weight per grid face in one pass over particles, divide in a second pass; extrapolate into empty cells. Start with 8 particles per cell, reseed cells that run low, delete above about 12. [S7]
+
+---
+
+#### F53. PIC and FLIP grid to particle
+
+---
+
+**Purpose:** Update particle velocities from the grid, from fully smoothed (PIC) to fully detail-preserving (FLIP).
+
+**Formula:**
+
+$$u_p^{new} = \alpha\,\text{interp}\big(u_{grid}^{new}, x_p\big) + (1-\alpha)\Big(u_p^{old} + \text{interp}\big(u_{grid}^{new} - u_{grid}^{old}, x_p\big)\Big), \qquad 0 \le \alpha \le 1$$
+
+**Summary:** $\alpha = 1$ is PIC (replaces the particle velocity: stable, smooth, viscous-looking); $\alpha = 0$ is FLIP (adds only the grid's change: detailed and splashy, but can develop noise); a small $\alpha$ blends them. Blender's "FLIP Ratio" is $1 - \alpha$. [S6], [S7], [S10]
+
+---
+
+#### F54. PIC fraction from viscosity
+
+---
+
+**Purpose:** Choose the PIC fraction so its numerical smoothing matches a physical viscosity.
+
+**Formula:**
+
+$$\alpha = \min\!\left(1,\; \frac{6\,\Delta t\,\nu}{\Delta x^2}\right)$$
+
+**Summary:** $\nu$ is kinematic viscosity. Makes the blend a physical setting instead of a guess; if the formula exceeds 1, use PIC and add an explicit viscosity step. [S7]
+
+---
+
+#### F55. APIC particle to grid
 
 ---
 
@@ -848,7 +893,7 @@ $$m_i v_i = \sum_p w_{ip}\,m_p\Big(v_p + B_p D_p^{-1}(x_i - x_p)\Big), \qquad D_
 
 ---
 
-#### F53. APIC grid to particle
+#### F56. APIC grid to particle
 
 ---
 
@@ -858,11 +903,11 @@ $$m_i v_i = \sum_p w_{ip}\,m_p\Big(v_p + B_p D_p^{-1}(x_i - x_p)\Big), \qquad D_
 
 $$v_p = \sum_i w_{ip}\,\tilde v_i, \qquad B_p = \sum_i w_{ip}\,\tilde v_i\,(x_i - x_p)^T$$
 
-**Summary:** Nearly dissipation-free and less noisy than FLIP; conserves angular momentum. Preferred transfer for a grid liquid. [S8]
+**Summary:** The APIC option among the three transfer schemes (PIC, FLIP, APIC): nearly dissipation-free without FLIP's noise, conserves angular momentum, and keeps vortices; costs 9 extra values per particle. [S8], [S10]
 
 ---
 
-#### F54. SPH field interpolation
+#### F57. SPH field interpolation
 
 ---
 
@@ -876,7 +921,7 @@ $$A(x) = \sum_j m_j\frac{A_j}{\rho_j}W(x - x_j, h)$$
 
 ---
 
-#### F55. SPH pressure force for mixed sizes
+#### F58. SPH pressure force for mixed sizes
 
 ---
 
@@ -890,7 +935,7 @@ $$F_i^P = -k\,m_i\sum_{j\ne i}m_j\left(\frac{\rho_i - \rho_0}{\rho_i^2} + \frac{
 
 ---
 
-#### F56. SPH artificial viscosity
+#### F59. SPH artificial viscosity
 
 ---
 
@@ -904,7 +949,7 @@ $$F_i^{Vis} = -\eta\,m_i\sum_{j\ne i}m_j\,\Pi_{ij}\,\frac{\nabla_i(W_{h_i} + W_{
 
 ---
 
-#### F57. Mixed-size neighbour criterion
+#### F60. Mixed-size neighbour criterion
 
 ---
 
@@ -918,7 +963,7 @@ $$\lVert x_i - x_j\rVert \le 2\max(h_i, h_j)$$
 
 ---
 
-#### F58. Adaptive character field
+#### F61. Adaptive character field
 
 ---
 
@@ -932,7 +977,7 @@ $$c_f = \frac{\alpha\,\dfrac{d_i}{d_{max}} + \beta\left(1 - \dfrac{f_i}{f_{max}}
 
 ---
 
-#### F59. Split and merge rule
+#### F62. Split and merge rule
 
 ---
 
@@ -946,7 +991,7 @@ $$\text{split if } c_f < T, \qquad \text{merge if } c_f \ge 2T, \qquad \text{kee
 
 ---
 
-#### F60. Collider pre-subdivision criterion
+#### F63. Collider pre-subdivision criterion
 
 ---
 
@@ -962,7 +1007,7 @@ $$\max\big(\lVert a_j - b_j\rVert,\, \lVert c_j - b_j\rVert,\, \lVert a_j - c_j\
 
 ### E. Neighbour search
 
-#### F61. Uniform grid cell index
+#### F64. Uniform grid cell index
 ---
 
 **Purpose:** Bin particles into grid cells for neighbour search.
@@ -971,11 +1016,11 @@ $$\max\big(\lVert a_j - b_j\rVert,\, \lVert c_j - b_j\rVert,\, \lVert a_j - c_j\
 
 $$c = \left\lfloor\frac{x - x_{min}}{\Delta x}\right\rfloor, \qquad \Delta x \approx \text{largest grain diameter}$$
 
-**Summary:** Key each cell with the Morton order (F62), sort with counting-sort offsets (F63), then read neighbours from the 27 surrounding cells. Sorting is faster and deterministic compared with atomics. [S19], [S22]
+**Summary:** Key each cell with the Morton order (F65), sort with counting-sort offsets (F66), then read neighbours from the 27 surrounding cells. Sorting is faster and deterministic compared with atomics. [S19], [S22]
 
 ---
 
-#### F62. Morton Z-order key
+#### F65. Morton Z-order key
 
 ---
 
@@ -989,7 +1034,7 @@ $$z(i,j,k) = \ldots k_1 j_1 i_1\, k_0 j_0 i_0 \quad (\text{bits of } i, j, k \te
 
 ---
 
-#### F63. Counting sort offsets
+#### F66. Counting sort offsets
 
 ---
 
@@ -1003,7 +1048,7 @@ $$\text{offset}[b] = \sum_{b' < b}\text{count}[b'], \qquad \text{position}(p) = 
 
 ---
 
-#### F64. Neighbour index delta encoding
+#### F67. Neighbour index delta encoding
 
 ---
 
@@ -1019,7 +1064,7 @@ $$\Delta_k = j_k - j_{k-1}, \qquad j_1 < j_2 < \ldots$$
 
 ### F. Floating-point precision
 
-#### F65. Rounding error model and machine epsilon
+#### F68. Rounding error model and machine epsilon
 
 ---
 
@@ -1033,7 +1078,7 @@ $$\operatorname{fl}(a\circ b) = (a\circ b)(1 + \delta), \qquad \lvert\delta\rver
 
 ---
 
-#### F66. Kahan compensated summation
+#### F69. Kahan compensated summation
 
 ---
 
@@ -1047,7 +1092,7 @@ $$y = x - c, \qquad t = s + y, \qquad c = (t - s) - y, \qquad s = t$$
 
 ---
 
-#### F67. Fused multiply-add
+#### F70. Fused multiply-add
 
 ---
 
@@ -1061,7 +1106,7 @@ $$\operatorname{FMA}(X, Y, Z) = \operatorname{rn}(X\times Y + Z) \quad\text{vs}\
 
 ---
 
-#### F68. Floating-point step size
+#### F71. Floating-point step size
 
 ---
 
@@ -1075,7 +1120,7 @@ $$\text{step} = 2^{\,e - m} \text{ for values in } [2^e, 2^{e+1}), \qquad \text{
 
 ---
 
-#### F69. Reproducible summation by pre-rounding
+#### F72. Reproducible summation by pre-rounding
 
 ---
 

@@ -20,7 +20,7 @@ Formulas removed from [formulatable.md](formulatable.md) because another formula
 | F45 | Implicit phase-field damage update | Less efficient: needs a sparse linear solve on the grid every step. The explicit damage update covers the same model (and isotropic materials as a special case) with a per-particle update. |
 | F46 | Local damage rule | Less accurate: the source reports cracks that depend on mesh direction and resolution. |
 | F52 | Graph FEM plastic flow amount | Less accurate: its flow fraction does not scale with the time step, so results change with step size. The stretching plasticity rate includes Δt. |
-| F65 | PIC-FLIP velocity blend | Superseded by APIC, which is more accurate (keeps rotation and shear, less noise than FLIP, less smoothing than PIC) at a small, fully parallel per-particle cost. |
+| F65 | PIC-FLIP velocity blend (**restored**, see below) | Superseded by APIC, which is more accurate (keeps rotation and shear, less noise than FLIP, less smoothing than PIC) at a small, fully parallel per-particle cost. |
 | F77 | Spatial hash | Less efficient for the solver's bounded domains: hash collisions add extra distance checks, while the grid key has none. |
 
 ## Rewritten rather than removed
@@ -126,3 +126,28 @@ After reading Bridson's book in full: the inviscid Euler equations were replaced
 | F65 | F67 |
 | F66 | F68 |
 | F67 | F69 |
+
+## Restored as solver options
+
+PIC, FLIP and APIC are kept as three selectable transfer schemes rather than treated as redundant. The PIC-FLIP blend was restored (now covering pure PIC and pure FLIP as its end points), together with the PIC and FLIP particle-to-grid transfer and the viscosity-matched PIC fraction from Bridson, inserted before the APIC formulas:
+
+| Before | After |
+| --- | --- |
+| F52 | F55 |
+| F53 | F56 |
+| F54 | F57 |
+| F55 | F58 |
+| F56 | F59 |
+| F57 | F60 |
+| F58 | F61 |
+| F59 | F62 |
+| F60 | F63 |
+| F61 | F64 |
+| F62 | F65 |
+| F63 | F66 |
+| F64 | F67 |
+| F65 | F68 |
+| F66 | F69 |
+| F67 | F70 |
+| F68 | F71 |
+| F69 | F72 |

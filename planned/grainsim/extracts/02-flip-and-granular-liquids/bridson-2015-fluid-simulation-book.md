@@ -82,7 +82,7 @@ which is an order of magnitude stricter than advection needs; the book therefore
 
 ## Takeaways for the grain solver
 
-- **Grid liquid recipe, if phase 2 goes grid-based:** split step, MAC grid, MICCG pressure solve with relative tolerance $10^{-6}$, ghost-fluid free surface, APIC transfers (from the APIC extract, since this edition predates it).
+- **Grid liquid recipe, if phase 2 goes grid-based:** split step, MAC grid, MICCG pressure solve with relative tolerance $10^{-6}$, ghost-fluid free surface, and a choice of PIC, FLIP (or a blend of the two) or APIC transfers (APIC from its own extract, since this edition predates it).
 - **Time step:** the gravity-aware speed estimate ($\max\lvert u\rvert + \sqrt{5\Delta x g}$) avoids a zero or undefined step at rest and suits the grain solver's substep chooser too.
 - **Viscous semisolids need implicit viscosity.** Mud and slime have large $\mu$, where the explicit limit would force tiny steps; use the variable-viscosity form, integrated implicitly.
 - **SI units everywhere.** The book's strongest practical advice; it matches the concept sheet's plan to keep physical parameters (friction angle, restitution, density) meaningful at any scale.

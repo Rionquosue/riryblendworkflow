@@ -32,7 +32,7 @@ $$v_p^{n+1} = \sum_i w_{ip}\, \tilde v_i^{n+1}, \qquad B_p^{n+1} = \sum_i w_{ip}
 
 ## Takeaways for the grain solver
 
-- **The phase 2 liquid should use APIC, not plain FLIP**, if it uses a grid at all. Blender's own liquid solver offers both, and its manual describes APIC as more stable and better at keeping swirls.
+- **APIC is one of three transfer options** for a grid liquid, alongside PIC and FLIP. Choose it for stable, swirling motion without FLIP's noise; FLIP suits large, splashy shots. Blender's own liquid offers both FLIP and APIC, and its manual describes APIC as more stable and better at keeping swirls.
 - **Cost:** 9 extra floats per particle ($C_p$) and slightly more work per transfer. On the GPU this is a small, fully parallel per-particle cost.
 - **Precision note:** $C_p$ is a velocity gradient; storing it in 32-bit is fine, consistent with the solver's "no positions below 32-bit" rule.
 

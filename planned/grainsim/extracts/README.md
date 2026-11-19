@@ -37,7 +37,7 @@ Equations were transcribed from text extracted from PDFs, which scrambles fracti
 | --- | --- |
 | [Discrete element method, the original (Cundall, Strack 1979)](03-bearing-shear-contact/cundall-strack-1979-dem.md) | Read (copy not stored here) |
 | [TinyDEM: grain contacts with sliding, rolling and twisting friction (Vetter 2025)](03-bearing-shear-contact/vetter-2025-tinydem.md) | Read |
-| [Contact Mechanics (Johnson 1985)](03-bearing-shear-contact/johnson-1985-contact-mechanics.md) | Hertz part read (Wikipedia); Mindlin part ⚠️ recalled |
+| [Contact Mechanics (Johnson 1985)](03-bearing-shear-contact/johnson-1985-contact-mechanics.md) | Read: Hertz, tangential loading, adhesion and impact sections (copy not stored here) |
 | [μ(I) rheology (Jop et al. 2006)](03-bearing-shear-contact/jop-2006-mu-i-rheology.md) | Read |
 | [Non-associated Drucker–Prager model and strip footings (Hamlaoui et al. 2015)](03-bearing-shear-contact/hamlaoui-2015-non-associated-drucker-prager-footings.md) | Read (copy not stored here); replaces Drucker & Prager 1952 |
 | [Terzaghi bearing capacity (1943)](03-bearing-shear-contact/terzaghi-1943-bearing-capacity.md) | Wikipedia summary read |

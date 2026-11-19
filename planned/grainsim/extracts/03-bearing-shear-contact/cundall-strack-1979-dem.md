@@ -69,7 +69,7 @@ $$\Delta t_{crit} = 2\sqrt{m/k}$$
 
 - **Damping does not change the equilibrium force,** only how quickly it is reached. Without damping, forces oscillated about equilibrium by about 15%.
 - **Faster loading means bigger oscillations** at the same stiffness; keeping inertial forces small keeps the assembly near equilibrium throughout.
-- **Shear-to-normal stiffness ratio.** Mindlin's theory puts $k_s / k_n$ between about 2/3 and 1 for elastic contacts (stated in the scan as a range of "3 to 1", read here as 2/3 to 1); the tests used 2/3 to 1. The ratio barely matters at low friction (15°), because contacts slip early, but matters noticeably at 30°.
+- **Shear-to-normal stiffness ratio.** Mindlin's theory puts $k_s / k_n$ between about 2/3 and 1 for elastic contacts (stated in the scan as a range of "3 to 1", read here as 2/3 to 1; Johnson's Contact Mechanics, eq. 7.43–7.44, gives $k_s/k_n = 2(1-\nu)/(2-\nu)$ = 0.67–0.86, which supports that reading); the tests used 2/3 to 1. The ratio barely matters at low friction (15°), because contacts slip early, but matters noticeably at 30°.
 - **Stiff and soft grains behave differently** even at the same stiffness ratio, so stiffness is a real material property, not just a numerical setting.
 - **Validation friction values** taken from the photoelastic test: $\tan\phi_\mu$ = 0.45 between discs and 0.17 between discs and walls.
 - **Scale:** about 1,500 particles fitted in a minicomputer with 64K 32-bit words.

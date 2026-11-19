@@ -233,7 +233,7 @@ GPU tests need real hardware, so they run on your machine or a GPU CI runner; th
 
 One extract per reference, with its key equations and takeaways, is in [extracts/](extracts/README.md).
 
-Twenty-five references in five groups: tearing, FLIP and granular liquids, bearing and shear forces, plus GPU neighbour search and floating-point precision, the two areas this solver depends on most. Each was confirmed through search on the as-of date; links go to author or publisher copies.
+Twenty-six references in five groups: tearing, FLIP and granular liquids, bearing and shear forces, plus GPU neighbour search and floating-point precision, the two areas this solver depends on most. Each was confirmed through search on the as-of date; links go to author or publisher copies.
 
 ### Tearing of bread, meat and soft materials
 
@@ -258,6 +258,7 @@ FLIP and its successor APIC move particles through a background grid; Zhu and Br
 | [The Affine Particle-In-Cell Method](https://www.math.ucdavis.edu/~jteran/papers/JSSTS15.pdf) — Jiang, Schroeder, Selle, Teran, Stomakhin | 2015 | APIC: less noise than FLIP and less smoothing than PIC, keeping swirls; applies to liquids and MPM |
 | [Drucker-Prager Elastoplasticity for Sand Animation](https://www.math.ucdavis.edu/~jteran/papers/KGPSJT16.pdf) — Klár, Gast, Pradhana, Fu, Schroeder, Jiang, Teran | 2016 | Sand as an elastoplastic continuum on MPM |
 | [Blender Manual: Fluid domain settings](https://docs.blender.org/manual/en/5.0/physics/fluid/type/domain/settings.html) | current | How Blender's Mantaflow liquid exposes FLIP and APIC; the baseline our liquid phase should beat or complement |
+| [A New Adaptive Model for Real-time Fluid Simulation with Complex Boundaries](https://doi.org/10.1109/CADCG.2009.5246934) — He, Chen, Wang, Yan, Cao, Peng, IEEE CAD/Graphics | 2009 | GPU SPH liquid with particles that split and merge by a per-particle detail score, and a voxel-based broad phase for detailed colliders |
 
 ### Bearing, shearing and contact forces
 

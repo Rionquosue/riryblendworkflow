@@ -28,6 +28,7 @@ Equations were transcribed from text extracted from PDFs, which scrambles fracti
 | [APIC (Jiang et al. 2015)](02-flip-and-granular-liquids/jiang-2015-apic.md) | Read |
 | [Drucker–Prager sand (Klár et al. 2016)](02-flip-and-granular-liquids/klar-2016-drucker-prager-sand.md) | Read |
 | [Blender Manual: fluid domain settings](02-flip-and-granular-liquids/blender-manual-fluid-domain-settings.md) | Read |
+| [Adaptive SPH with complex boundaries (He et al. 2009)](02-flip-and-granular-liquids/he-2009-adaptive-sph-complex-boundaries.md) | Read (purchased copy, not stored here) |
 
 ## 3. Bearing, shearing and contact forces
 

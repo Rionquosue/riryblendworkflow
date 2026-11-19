@@ -1,6 +1,6 @@
 # Reference extracts
 
-One file per reference in the concept sheet's reading list, each with a summary, the key equations, takeaways for the grain solver, and cautions.
+One file per reference in the concept sheet's reading list, each with a summary, the key equations, takeaways for the grain solver, and cautions. These are personal notes for later implementation work. The source papers are never stored here; `planned/.gitignore` blocks PDFs.
 
 **Source column:**
 
@@ -29,6 +29,7 @@ Equations were transcribed from text extracted from PDFs, which scrambles fracti
 | [Drucker–Prager sand (Klár et al. 2016)](02-flip-and-granular-liquids/klar-2016-drucker-prager-sand.md) | Read |
 | [Blender Manual: fluid domain settings](02-flip-and-granular-liquids/blender-manual-fluid-domain-settings.md) | Read |
 | [Adaptive SPH with complex boundaries (He et al. 2009)](02-flip-and-granular-liquids/he-2009-adaptive-sph-complex-boundaries.md) | Read (purchased copy, not stored here) |
+| [Adaptive fluid with complex boundaries, journal version (He et al. 2010)](02-flip-and-granular-liquids/he-2010-adaptive-fluid-complex-boundaries-journal.md) | Read (purchased copy, not stored here) |
 
 ## 3. Bearing, shearing and contact forces
 

@@ -1,0 +1,5 @@
+# Planning notes and extracts only. Source papers (purchased or otherwise
+# copyrighted) are kept locally and must never be committed.
+*.pdf
+*.epub
+*.djvu

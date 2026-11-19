@@ -2,7 +2,7 @@
 
 - **Authors:** Jian He, Xi Chen, Zhangye Wang, Ke Yan, Chen Cao, Qunsheng Peng (State Key Lab of CAD&CG, Zhejiang University)
 - **Published:** 11th IEEE International Conference on Computer-Aided Design and Computer Graphics (CAD/Graphics 2009), Huangshan, pp. 45–48 · DOI [10.1109/CADCG.2009.5246934](https://doi.org/10.1109/CADCG.2009.5246934)
-- **Expanded journal version:** "Real-time adaptive fluid simulation with complex boundaries", *The Visual Computer* 26(4), 2010, pp. 243–252 · DOI [10.1007/s00371-010-0426-1](https://doi.org/10.1007/s00371-010-0426-1) (not read)
+- **Expanded journal version:** "Real-time adaptive fluid simulation with complex boundaries", *The Visual Computer* 26(4), 2010, pp. 243–252 · DOI [10.1007/s00371-010-0426-1](https://doi.org/10.1007/s00371-010-0426-1). Its additions are in [he-2010-adaptive-fluid-complex-boundaries-journal.md](he-2010-adaptive-fluid-complex-boundaries-journal.md).
 - **Source used:** the conference paper, read in full from a copy purchased by the repository owner. The PDF is not stored in this repository.
 
 ## Summary
@@ -61,6 +61,6 @@ Re-sampling (split and merge) costs 6.6–10.7 ms per frame, but saves more than
 
 ## Cautions
 
-- A 4-page conference paper: the split and merge mechanics (how mass and velocity are shared between child particles, and the radius formula) are not given. The 2010 journal version is the place to look for them.
+- A 4-page conference paper: the split and merge mechanics (how mass and velocity are shared between child particles, and the radius formula) are not given. The 2010 journal version adds the split pattern and GPU layout, but not these either.
 - Splitting and merging change the particle count every step, which complicates the solver's changed-index output (indices must stay stable). Liquids would need persistent IDs separate from array positions.
 - The voxel grid is fixed at 256³ over the simulation space, so very large domains lose collision resolution.

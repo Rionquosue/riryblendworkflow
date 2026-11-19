@@ -4,7 +4,10 @@ Every distinct formula from the reference extracts in [extracts/](extracts/READM
 
 Formulas from sources marked ⚠️ in the source list were written from knowledge rather than transcribed, and blocks marked ⚠️ have a known transcription ambiguity. Check those against the original before implementing; check every formula against its source before it goes into code.
 
+Redundant formulas (those superseded by a more accurate or more efficient one in the same role) have been removed; see [formulatable-removed.md](formulatable-removed.md) for what was removed and why.
+
 ## 1. Index
+
 
 **A. Grain contact (DEM)**
 
@@ -14,100 +17,82 @@ Formulas from sources marked ⚠️ in the source list were written from knowled
 - [F04. Hertz normal force](#f04-hertz-normal-force)
 - [F05. Hertz contact radius, pressure and approach](#f05-hertz-contact-radius-pressure-and-approach)
 - [F06. Mindlin tangential stiffness](#f06-mindlin-tangential-stiffness)
-- [F07. Tangential to normal stiffness ratio](#f07-tangential-to-normal-stiffness-ratio)
-- [F08. Cattaneo-Mindlin partial slip](#f08-cattaneo-mindlin-partial-slip)
-- [F09. Spring-dashpot contact force](#f09-spring-dashpot-contact-force)
-- [F10. Incremental contact force](#f10-incremental-contact-force)
-- [F11. Coulomb friction cap](#f11-coulomb-friction-cap)
-- [F12. Static friction spring update](#f12-static-friction-spring-update)
-- [F13. Rolling and twisting friction](#f13-rolling-and-twisting-friction)
-- [F14. Damping from coefficient of restitution](#f14-damping-from-coefficient-of-restitution)
-- [F15. Stiffness-proportional contact damping](#f15-stiffness-proportional-contact-damping)
-- [F16. Global mass-proportional damping](#f16-global-mass-proportional-damping)
-- [F17. Explicit time integration](#f17-explicit-time-integration)
-- [F18. Critical time step of a contact spring](#f18-critical-time-step-of-a-contact-spring)
-- [F19. Time step from elastic wave speed](#f19-time-step-from-elastic-wave-speed)
-- [F20. Wall friction velocity clamp](#f20-wall-friction-velocity-clamp)
-- [F21. JKR adhesion](#f21-jkr-adhesion)
-- [F22. Hertz impact overlap and duration](#f22-hertz-impact-overlap-and-duration)
-- [F23. Impact speed for onset of yield](#f23-impact-speed-for-onset-of-yield)
-- [F24. Restitution with plastic indentation](#f24-restitution-with-plastic-indentation)
+- [F07. Spring-dashpot contact force](#f07-spring-dashpot-contact-force)
+- [F08. Static friction spring with Coulomb limit](#f08-static-friction-spring-with-coulomb-limit)
+- [F09. Rolling and twisting friction](#f09-rolling-and-twisting-friction)
+- [F10. Damping from coefficient of restitution](#f10-damping-from-coefficient-of-restitution)
+- [F11. Explicit time integration](#f11-explicit-time-integration)
+- [F12. Time step from elastic wave speed](#f12-time-step-from-elastic-wave-speed)
+- [F13. JKR adhesion](#f13-jkr-adhesion)
+- [F14. Hertz impact overlap and duration](#f14-hertz-impact-overlap-and-duration)
+- [F15. Impact speed for onset of yield](#f15-impact-speed-for-onset-of-yield)
+- [F16. Restitution with plastic indentation](#f16-restitution-with-plastic-indentation)
 
 **B. Granular flow and soil failure**
 
-- [F25. Friction angle to friction coefficient](#f25-friction-angle-to-friction-coefficient)
-- [F26. Mohr-Coulomb yield in von Mises form](#f26-mohr-coulomb-yield-in-von-mises-form)
-- [F27. Frictional stress of flowing sand](#f27-frictional-stress-of-flowing-sand)
-- [F28. Rigid-cell stress test](#f28-rigid-cell-stress-test)
-- [F29. Inertial number and mu(I) friction](#f29-inertial-number-and-mui-friction)
-- [F30. mu(I) effective viscosity and yield](#f30-mui-effective-viscosity-and-yield)
-- [F31. Drucker-Prager yield, plane-strain calibration](#f31-drucker-prager-yield-plane-strain-calibration)
-- [F32. Drucker-Prager outer-cone constants](#f32-drucker-prager-outer-cone-constants)
-- [F33. Non-associated flow rule](#f33-non-associated-flow-rule)
-- [F34. Drucker-Prager cone width from friction angle](#f34-drucker-prager-cone-width-from-friction-angle)
-- [F35. Drucker-Prager return mapping](#f35-drucker-prager-return-mapping)
-- [F36. Friction hardening](#f36-friction-hardening)
-- [F37. Hencky elasticity](#f37-hencky-elasticity)
-- [F38. Prandtl-Hill bearing capacity](#f38-prandtl-hill-bearing-capacity)
-- [F39. Drescher-Detournay reduced strength](#f39-drescher-detournay-reduced-strength)
-- [F40. Prandtl wedge angle](#f40-prandtl-wedge-angle)
-- [F41. Terzaghi bearing capacity](#f41-terzaghi-bearing-capacity)
-- [F42. Terzaghi bearing capacity factors](#f42-terzaghi-bearing-capacity-factors)
+- [F17. Friction angle to friction coefficient](#f17-friction-angle-to-friction-coefficient)
+- [F18. Inertial number and mu(I) friction](#f18-inertial-number-and-mui-friction)
+- [F19. mu(I) effective viscosity and yield](#f19-mui-effective-viscosity-and-yield)
+- [F20. Drucker-Prager yield, plane-strain calibration](#f20-drucker-prager-yield-plane-strain-calibration)
+- [F21. Non-associated flow rule](#f21-non-associated-flow-rule)
+- [F22. Drucker-Prager cone width from friction angle](#f22-drucker-prager-cone-width-from-friction-angle)
+- [F23. Drucker-Prager return mapping](#f23-drucker-prager-return-mapping)
+- [F24. Friction hardening](#f24-friction-hardening)
+- [F25. Hencky elasticity](#f25-hencky-elasticity)
+- [F26. Prandtl-Hill bearing capacity](#f26-prandtl-hill-bearing-capacity)
+- [F27. Drescher-Detournay reduced strength](#f27-drescher-detournay-reduced-strength)
+- [F28. Prandtl wedge angle](#f28-prandtl-wedge-angle)
+- [F29. Terzaghi bearing capacity](#f29-terzaghi-bearing-capacity)
+- [F30. Bearing capacity factors](#f30-bearing-capacity-factors)
 
 **C. Tearing and fracture**
 
-- [F43. Phase-field crack surface](#f43-phase-field-crack-surface)
-- [F44. Tension-only elastic degradation](#f44-tension-only-elastic-degradation)
-- [F45. Implicit phase-field damage update](#f45-implicit-phase-field-damage-update)
-- [F46. Local damage rule](#f46-local-damage-rule)
-- [F47. NACC yield surface](#f47-nacc-yield-surface)
-- [F48. Damage evolution with crack irreversibility](#f48-damage-evolution-with-crack-irreversibility)
-- [F49. Fibre-aware crack driving force](#f49-fibre-aware-crack-driving-force)
-- [F50. Explicit damage update](#f50-explicit-damage-update)
-- [F51. Edge stress and bond breaking](#f51-edge-stress-and-bond-breaking)
-- [F52. Graph FEM plastic flow amount](#f52-graph-fem-plastic-flow-amount)
-- [F53. Strain split and deviatoric yield](#f53-strain-split-and-deviatoric-yield)
-- [F54. Plastic flow with plastic limit](#f54-plastic-flow-with-plastic-limit)
-- [F55. Green strain and membrane stress](#f55-green-strain-and-membrane-stress)
-- [F56. Discrete bending strain and sheet energy](#f56-discrete-bending-strain-and-sheet-energy)
-- [F57. Separation strength](#f57-separation-strength)
-- [F58. Bending fracture factor](#f58-bending-fracture-factor)
-- [F59. Stretching plasticity rate and thinning](#f59-stretching-plasticity-rate-and-thinning)
-- [F60. Bending plasticity update](#f60-bending-plasticity-update)
-- [F61. Fracture remeshing size](#f61-fracture-remeshing-size)
+- [F31. Tension-only elastic degradation](#f31-tension-only-elastic-degradation)
+- [F32. NACC yield surface](#f32-nacc-yield-surface)
+- [F33. Damage evolution with crack irreversibility](#f33-damage-evolution-with-crack-irreversibility)
+- [F34. Fibre-aware crack driving force](#f34-fibre-aware-crack-driving-force)
+- [F35. Explicit damage update](#f35-explicit-damage-update)
+- [F36. Edge stress and bond breaking](#f36-edge-stress-and-bond-breaking)
+- [F37. Strain split and deviatoric yield](#f37-strain-split-and-deviatoric-yield)
+- [F38. Plastic flow with plastic limit](#f38-plastic-flow-with-plastic-limit)
+- [F39. Green strain and membrane stress](#f39-green-strain-and-membrane-stress)
+- [F40. Discrete bending strain and sheet energy](#f40-discrete-bending-strain-and-sheet-energy)
+- [F41. Separation strength](#f41-separation-strength)
+- [F42. Bending fracture factor](#f42-bending-fracture-factor)
+- [F43. Stretching plasticity rate and thinning](#f43-stretching-plasticity-rate-and-thinning)
+- [F44. Bending plasticity update](#f44-bending-plasticity-update)
+- [F45. Fracture remeshing size](#f45-fracture-remeshing-size)
 
 **D. Liquids and continuum transfer**
 
-- [F62. Incompressible Euler equations](#f62-incompressible-euler-equations)
-- [F63. Pressure projection](#f63-pressure-projection)
-- [F64. CFL time-step limit](#f64-cfl-time-step-limit)
-- [F65. PIC-FLIP velocity blend](#f65-pic-flip-velocity-blend)
-- [F66. MPM governing equations](#f66-mpm-governing-equations)
-- [F67. APIC particle to grid](#f67-apic-particle-to-grid)
-- [F68. APIC grid to particle](#f68-apic-grid-to-particle)
-- [F69. SPH field interpolation](#f69-sph-field-interpolation)
-- [F70. SPH pressure force for mixed sizes](#f70-sph-pressure-force-for-mixed-sizes)
-- [F71. SPH artificial viscosity](#f71-sph-artificial-viscosity)
-- [F72. Mixed-size neighbour criterion](#f72-mixed-size-neighbour-criterion)
-- [F73. Adaptive character field](#f73-adaptive-character-field)
-- [F74. Split and merge rule](#f74-split-and-merge-rule)
-- [F75. Collider pre-subdivision criterion](#f75-collider-pre-subdivision-criterion)
+- [F46. Incompressible Euler equations](#f46-incompressible-euler-equations)
+- [F47. Pressure projection](#f47-pressure-projection)
+- [F48. CFL time-step limit](#f48-cfl-time-step-limit)
+- [F49. MPM governing equations](#f49-mpm-governing-equations)
+- [F50. APIC particle to grid](#f50-apic-particle-to-grid)
+- [F51. APIC grid to particle](#f51-apic-grid-to-particle)
+- [F52. SPH field interpolation](#f52-sph-field-interpolation)
+- [F53. SPH pressure force for mixed sizes](#f53-sph-pressure-force-for-mixed-sizes)
+- [F54. SPH artificial viscosity](#f54-sph-artificial-viscosity)
+- [F55. Mixed-size neighbour criterion](#f55-mixed-size-neighbour-criterion)
+- [F56. Adaptive character field](#f56-adaptive-character-field)
+- [F57. Split and merge rule](#f57-split-and-merge-rule)
+- [F58. Collider pre-subdivision criterion](#f58-collider-pre-subdivision-criterion)
 
 **E. Neighbour search**
 
-- [F76. Uniform grid cell index](#f76-uniform-grid-cell-index)
-- [F77. Spatial hash](#f77-spatial-hash)
-- [F78. Morton Z-order key](#f78-morton-z-order-key)
-- [F79. Counting sort offsets](#f79-counting-sort-offsets)
-- [F80. Neighbour index delta encoding](#f80-neighbour-index-delta-encoding)
+- [F59. Uniform grid cell index](#f59-uniform-grid-cell-index)
+- [F60. Morton Z-order key](#f60-morton-z-order-key)
+- [F61. Counting sort offsets](#f61-counting-sort-offsets)
+- [F62. Neighbour index delta encoding](#f62-neighbour-index-delta-encoding)
 
 **F. Floating-point precision**
 
-- [F81. Rounding error model and machine epsilon](#f81-rounding-error-model-and-machine-epsilon)
-- [F82. Kahan compensated summation](#f82-kahan-compensated-summation)
-- [F83. Fused multiply-add](#f83-fused-multiply-add)
-- [F84. Floating-point step size](#f84-floating-point-step-size)
-- [F85. Reproducible summation by pre-rounding](#f85-reproducible-summation-by-pre-rounding)
+- [F63. Rounding error model and machine epsilon](#f63-rounding-error-model-and-machine-epsilon)
+- [F64. Kahan compensated summation](#f64-kahan-compensated-summation)
+- [F65. Fused multiply-add](#f65-fused-multiply-add)
+- [F66. Floating-point step size](#f66-floating-point-step-size)
+- [F67. Reproducible summation by pre-rounding](#f67-reproducible-summation-by-pre-rounding)
 
 ## 2. Body
 
@@ -197,35 +182,7 @@ $$\delta_x = \frac{Q_x}{8\,a\,G^*} \quad\Rightarrow\quad k_t = 8\,G^* a$$
 
 ---
 
-#### F07. Tangential to normal stiffness ratio
-
----
-
-**Purpose:** Relate shear and normal contact stiffness for one material.
-
-**Formula:**
-
-$$\frac{k_t}{k_n} = \frac{2(1-\nu)}{2-\nu} \approx 0.67\text{ to }0.86 \quad (\nu = 0.5\text{ to }0.25)$$
-
-**Summary:** Default for the shear-to-normal stiffness ratio; consistent with the 2/3-to-1 range used by Cundall & Strack. [S13], [S15]
-
----
-
-#### F08. Cattaneo-Mindlin partial slip
-
----
-
-**Purpose:** How the stuck region shrinks and displacement grows as sideways force approaches the friction limit.
-
-**Formula:**
-
-$$\frac{c}{a} = \left(1 - \frac{Q}{\mu P}\right)^{1/3}, \qquad \delta_x = \frac{3\mu P}{16\,a\,G^*}\left\{1 - \left(1 - \frac{Q}{\mu P}\right)^{2/3}\right\}$$
-
-**Summary:** Micro-slip starts at the contact edge immediately; full sliding at $Q = \mu P$. Explains friction hysteresis and energy loss under back-and-forth loading. [S15]
-
----
-
-#### F09. Spring-dashpot contact force
+#### F07. Spring-dashpot contact force
 
 ---
 
@@ -235,57 +192,26 @@ $$\frac{c}{a} = \left(1 - \frac{Q}{\mu P}\right)^{1/3}, \qquad \delta_x = \frac{
 
 $$f_n = -k_n u_n - c_n v_n, \qquad f_s = -k_s u_s - c_s v_s, \qquad u_n = -\delta\,\hat n$$
 
-**Summary:** The standard DEM contact law; $u_s$ is the stored shear spring stretch (F12). Forces are equal and opposite on the two grains. [S14], [S19]
+**Summary:** The standard DEM contact law; $u_s$ is the stored shear spring stretch (F08). Forces are equal and opposite on the two grains. [S14], [S19]
 
 ---
 
-#### F10. Incremental contact force
-
+#### F08. Static friction spring with Coulomb limit
 ---
 
-**Purpose:** Build contact forces up step by step from relative displacement increments.
-
-**Formula:**
-
-$$\Delta n = (v\cdot e)\,\Delta t, \qquad \Delta s = (v\cdot t)\,\Delta t, \qquad (F_n)_N = (F_n)_{N-1} + k_n\Delta n, \qquad (F_s)_N = (F_s)_{N-1} + k_s\Delta s$$
-
-**Summary:** Cundall & Strack's original formulation; accumulating $F_s$ gives each contact a memory of its shear history. [S13]
-
----
-
-#### F11. Coulomb friction cap
-
----
-
-**Purpose:** Limit the shear force at a contact so it slides once friction is exceeded.
-
-**Formula:**
-
-$$\lvert F_s\rvert \le \mu\,\lvert F_n\rvert + c$$
-
-If exceeded, set $\lvert F_s\rvert$ to the limit, keeping its direction.
-
-**Summary:** The friction rule shared by DEM and PBD; $\mu$ from the friction angle by F25. Between different grains use the smaller friction and cohesion; give colliders their own value. [S13], [S14], [S15]
-
----
-
-#### F12. Static friction spring update
-
----
-
-**Purpose:** Keep a per-contact friction memory that sticks, slides and survives rotation.
+**Purpose:** Per-contact friction with memory: stick below the Coulomb limit, slide at it, and survive grain rotation.
 
 **Formula:**
 
 1. Project: $u_m \leftarrow \lVert u_m\rVert\,\dfrac{u_m - (u_m\cdot\hat n)\hat n}{\lVert u_m - (u_m\cdot\hat n)\hat n\rVert}$, for $m = s, r$
-2. Stick (force within limit): $u_m \leftarrow u_m + \Delta t\, v_m$
-3. Slip: $f_m \leftarrow \mu_m \lVert f_n\rVert\,\dfrac{f_m}{\lVert f_m\rVert}, \quad u_m \leftarrow -\dfrac{1}{k_m}\big(f_m + c_m v_m\big)$
+2. Stick, if $\lVert f_m\rVert \le \mu_m\lVert f_n\rVert + c_0$: $\;u_m \leftarrow u_m + \Delta t\, v_m$
+3. Slip, otherwise: $\;f_m \leftarrow \big(\mu_m \lVert f_n\rVert + c_0\big)\dfrac{f_m}{\lVert f_m\rVert}, \quad u_m \leftarrow -\dfrac{1}{k_m}\big(f_m + c_m v_m\big)$
 
-**Summary:** Complete stick-or-slip friction with history; the fix if PBD piles creep. Applies to sliding ($s$), rolling ($r$) and twisting ($t$). [S14]
+**Summary:** The single friction rule for grain–grain and grain–collider contacts, for sliding ($s$), rolling ($r$) and twisting ($t$); the fix if PBD piles creep. $c_0$ is optional cohesion. Between different materials use the smaller friction and cohesion; give colliders their own $\mu$ (F17). [S13], [S14], [S15]
 
 ---
 
-#### F13. Rolling and twisting friction
+#### F09. Rolling and twisting friction
 
 ---
 
@@ -301,7 +227,7 @@ $$v_r = \left(\frac{1}{r_i} + \frac{1}{r_j}\right)^{-1} \omega\times\hat n, \qqu
 
 ---
 
-#### F14. Damping from coefficient of restitution
+#### F10. Damping from coefficient of restitution
 
 ---
 
@@ -315,37 +241,7 @@ $$\beta = \frac{1}{\sqrt{1 + (\pi/\ln e_n)^2}}, \qquad c_n = \sqrt{5\, m^* k_n}\
 
 ---
 
-#### F15. Stiffness-proportional contact damping
-
----
-
-**Purpose:** Dashpots at each contact proportional to its stiffness.
-
-**Formula:**
-
-$$D_n = c_n\,\dot n, \qquad D_s = c_s\,\dot s, \qquad c_n = \beta k_n, \qquad c_s = \beta k_s$$
-
-**Summary:** Original DEM contact damping; shear damping is switched off while the contact slides, leaving friction to dissipate energy. [S13]
-
----
-
-#### F16. Global mass-proportional damping
-
----
-
-**Purpose:** Damp each grain's absolute motion so assemblies settle, stably.
-
-**Formula:**
-
-$$\dot x_{N+\frac12} = \frac{\dot x_{N-\frac12}\left(1 - \alpha\frac{\Delta t}{2}\right) + \dfrac{\sum (F + D)}{m}\,\Delta t}{1 + \alpha\frac{\Delta t}{2}}$$
-
-(and the same for rotation with moments and inertia)
-
-**Summary:** Dashpots to ground with $C = \alpha m$, integrated with central differences. Changes how fast piles settle, not where they end up. [S13]
-
----
-
-#### F17. Explicit time integration
+#### F11. Explicit time integration
 
 ---
 
@@ -359,21 +255,7 @@ $$a_i = \frac{1}{m_i}\sum_j \big(f_n^{ij} + f_s^{ij}\big) + g - c_i v_i, \qquad 
 
 ---
 
-#### F18. Critical time step of a contact spring
-
----
-
-**Purpose:** Largest stable explicit time step for a contact.
-
-**Formula:**
-
-$$\Delta t_{crit} = 2\sqrt{m/k}$$
-
-**Summary:** Explicit DEM must run at a fraction of this. With realistic stiffness it is tiny, which is why the grain solver uses PBD substeps instead. [S13]
-
----
-
-#### F19. Time step from elastic wave speed
+#### F12. Time step from elastic wave speed
 
 ---
 
@@ -387,21 +269,7 @@ $$\Delta t = R_{min}\sqrt{\frac{\rho\,(1-\nu^2)}{E}}$$
 
 ---
 
-#### F20. Wall friction velocity clamp
-
----
-
-**Purpose:** Apply Coulomb friction at a collider at the velocity level.
-
-**Formula:**
-
-$$u_T \leftarrow \max\!\left(0,\; 1 - \frac{\mu\,\lvert u\cdot n\rvert}{\lvert u_T\rvert}\right) u_T$$
-
-**Summary:** After removing the velocity into the wall, shrink the sliding velocity by the friction it can supply; clamping to zero gives static friction. Directly usable for SDF colliders. [S6]
-
----
-
-#### F21. JKR adhesion
+#### F13. JKR adhesion
 
 ---
 
@@ -415,7 +283,7 @@ $$\left(P - \frac{4E^* a^3}{3R^*}\right)^2 = 16\pi\gamma E^* a^3, \qquad P_c = 3
 
 ---
 
-#### F22. Hertz impact overlap and duration
+#### F14. Hertz impact overlap and duration
 
 ---
 
@@ -429,7 +297,7 @@ $$\delta^* = \left(\frac{15\, m^* V^2}{16\, R^{*1/2} E^*}\right)^{2/5}, \qquad T
 
 ---
 
-#### F23. Impact speed for onset of yield
+#### F15. Impact speed for onset of yield
 
 ---
 
@@ -443,7 +311,7 @@ $$\frac{\rho\, V_Y^2}{Y} = 26\left(\frac{Y}{E^*}\right)^4$$
 
 ---
 
-#### F24. Restitution with plastic indentation
+#### F16. Restitution with plastic indentation
 
 ---
 
@@ -459,7 +327,7 @@ $$e \approx 3.8\left(\frac{Y_d}{E^*}\right)^{1/2}\left(\frac{\tfrac12 m^* V^2}{Y
 
 ### B. Granular flow and soil failure
 
-#### F25. Friction angle to friction coefficient
+#### F17. Friction angle to friction coefficient
 
 ---
 
@@ -473,49 +341,7 @@ $$\mu = \tan\phi$$
 
 ---
 
-#### F26. Mohr-Coulomb yield in von Mises form
-
----
-
-**Purpose:** Decide whether sand at a point holds or flows.
-
-**Formula:**
-
-$$\sqrt3\,\bar\sigma < \sin\phi\;\sigma_m + c, \qquad \sigma_m = \frac{\operatorname{tr}\sigma}{3}, \qquad \bar\sigma = \frac{\lvert\sigma - \sigma_m\delta\rvert_F}{\sqrt2}$$
-
-**Summary:** Continuum Coulomb friction: shear stress is resisted in proportion to pressure; $c$ adds cohesion. [S6]
-
----
-
-#### F27. Frictional stress of flowing sand
-
----
-
-**Purpose:** Stress in yielding sand that most directly resists the sliding.
-
-**Formula:**
-
-$$\sigma_f = -\sin\phi\; p\;\frac{D}{\sqrt{1/3}\,\lvert D\rvert_F}, \qquad D = \tfrac12(\nabla u + \nabla u^T)$$
-
-**Summary:** Used on a grid where the yield test fails; added to the velocity as $\Delta t\,\nabla\cdot\sigma_f/\rho$. [S6]
-
----
-
-#### F28. Rigid-cell stress test
-
----
-
-**Purpose:** Stress needed to stop all sliding in one grid cell in one step.
-
-**Formula:**
-
-$$\sigma_{rigid} = -\frac{\rho\, D\, \Delta x^2}{\Delta t}$$
-
-**Summary:** If this satisfies the yield condition (F26), the cell is rigid; connected rigid cells move as rigid bodies. [S6]
-
----
-
-#### F29. Inertial number and mu(I) friction
+#### F18. Inertial number and mu(I) friction
 
 ---
 
@@ -529,7 +355,7 @@ $$I = \frac{\dot\gamma\, d}{\sqrt{P/\rho_s}}, \qquad \tau = \mu(I)\,P, \qquad \m
 
 ---
 
-#### F30. mu(I) effective viscosity and yield
+#### F19. mu(I) effective viscosity and yield
 
 ---
 
@@ -545,7 +371,7 @@ with $\lvert\dot\gamma\rvert = \sqrt{\tfrac12\dot\gamma_{ij}\dot\gamma_{ij}}$ an
 
 ---
 
-#### F31. Drucker-Prager yield, plane-strain calibration
+#### F20. Drucker-Prager yield, plane-strain calibration
 
 ---
 
@@ -559,21 +385,7 @@ $$f(\sigma) = \frac{1}{r}\,\sigma_{eq} + \alpha\operatorname{tr}\sigma - c \le 0
 
 ---
 
-#### F32. Drucker-Prager outer-cone constants
-
----
-
-**Purpose:** Alternative Drucker–Prager calibration touching Mohr–Coulomb's outer corners in 3D.
-
-**Formula:**
-
-$$\sigma_e = 3\beta\sigma_m + \sqrt{\tfrac12\, s:s} = \sigma_y, \qquad \beta = \frac{2\sin\phi}{\sqrt3\,(3-\sin\phi)}, \qquad \sigma_y = \frac{6c\cos\phi}{\sqrt3\,(3-\sin\phi)}$$
-
-**Summary:** Gives a different cone from F31 for the same friction angle; pick one calibration and test against the matching reference. ⚠️ Standard published form as described by the ANSYS theory page, not transcribed. [S17]
-
----
-
-#### F33. Non-associated flow rule
+#### F21. Non-associated flow rule
 
 ---
 
@@ -587,7 +399,7 @@ $$g(\sigma) = \frac{1}{r}\,\sigma_{eq} + \beta\operatorname{tr}\sigma, \qquad \t
 
 ---
 
-#### F34. Drucker-Prager cone width from friction angle
+#### F22. Drucker-Prager cone width from friction angle
 
 ---
 
@@ -597,11 +409,11 @@ $$g(\sigma) = \frac{1}{r}\,\sigma_{eq} + \beta\operatorname{tr}\sigma, \qquad \t
 
 $$\alpha = \sqrt{\tfrac23}\;\frac{2\sin\phi_F}{3 - \sin\phi_F}$$
 
-**Summary:** Converts the (possibly hardened) friction angle into the cone width used in F35. [S9]
+**Summary:** Converts the (possibly hardened) friction angle into the cone width used in F23. [S9]
 
 ---
 
-#### F35. Drucker-Prager return mapping
+#### F23. Drucker-Prager return mapping
 
 ---
 
@@ -619,7 +431,7 @@ $$\epsilon = \ln\Sigma, \qquad \hat\epsilon = \epsilon - \frac{\operatorname{tr}
 
 ---
 
-#### F36. Friction hardening
+#### F24. Friction hardening
 
 ---
 
@@ -635,7 +447,7 @@ with $\delta q = 0$, $\lVert\epsilon\rVert_F$ or $\delta\gamma$ in return-mappin
 
 ---
 
-#### F37. Hencky elasticity
+#### F25. Hencky elasticity
 
 ---
 
@@ -649,7 +461,7 @@ $$\psi = \mu\operatorname{tr}\big((\ln\Sigma)^2\big) + \frac{\lambda}{2}\big(\op
 
 ---
 
-#### F38. Prandtl-Hill bearing capacity
+#### F26. Prandtl-Hill bearing capacity
 
 ---
 
@@ -663,7 +475,7 @@ $$\frac{P_u}{c\,b} = \cot\phi\left(e^{\pi\tan\phi}\tan^2\!\left(\frac{\pi}{4} + 
 
 ---
 
-#### F39. Drescher-Detournay reduced strength
+#### F27. Drescher-Detournay reduced strength
 
 ---
 
@@ -673,11 +485,11 @@ $$\frac{P_u}{c\,b} = \cot\phi\left(e^{\pi\tan\phi}\tan^2\!\left(\frac{\pi}{4} + 
 
 $$k = \frac{\cos\phi\cos\psi}{1 - \sin\phi\sin\psi}, \qquad \tan\phi^* = k\tan\phi, \qquad c^* = k\,c$$
 
-**Summary:** Substitute $\phi^*$, $c^*$ into F38. Gives 36.05 for $\phi = 35°$, $\psi = 15°$. [S17]
+**Summary:** Substitute $\phi^*$, $c^*$ into F26. Gives 36.05 for $\phi = 35°$, $\psi = 15°$. [S17]
 
 ---
 
-#### F40. Prandtl wedge angle
+#### F28. Prandtl wedge angle
 
 ---
 
@@ -691,7 +503,7 @@ $$\delta_w = \frac{\pi}{4} + \frac{\phi}{2}$$
 
 ---
 
-#### F41. Terzaghi bearing capacity
+#### F29. Terzaghi bearing capacity
 
 ---
 
@@ -707,37 +519,22 @@ $$\text{square: } q_{ult} = 1.3\,c'N_c + \sigma'_{zD}N_q + 0.4\,\gamma' B N_\gam
 
 ---
 
-#### F42. Terzaghi bearing capacity factors
-
+#### F30. Bearing capacity factors
 ---
 
-**Purpose:** Factors for F41 as functions of friction angle.
+**Purpose:** Factors for the Terzaghi bearing capacity as functions of friction angle.
 
 **Formula:**
 
-$$N_q = \frac{e^{2\pi(0.75 - \phi'/360)\tan\phi'}}{2\cos^2(45° + \phi'/2)}, \qquad N_c = \frac{N_q - 1}{\tan\phi'}, \qquad N_\gamma = \frac{\tan\phi'}{2}\left(\frac{K_{p\gamma}}{\cos^2\phi'} - 1\right)$$
+$$N_q = e^{\pi\tan\phi}\tan^2\!\left(\frac{\pi}{4} + \frac{\phi}{2}\right), \qquad N_c = (N_q - 1)\cot\phi, \qquad N_\gamma \approx \frac{2(N_q + 1)\tan\phi}{1 + 0.4\sin 4\phi}$$
 
-**Summary:** $\phi'$ in degrees; $N_c = 5.7$ at $\phi' = 0$. A common approximation is $N_\gamma \approx 2(N_q + 1)\tan\phi' / (1 + 0.4\sin 4\phi')$. [S18]
+**Summary:** $N_q$ and $N_c$ are the exact Prandtl–Reissner values implied by the Prandtl–Hill bearing capacity ($N_c$ is its result). They replace Terzaghi's approximate factors (Terzaghi's $N_c = 5.7$ at $\phi = 0$ against the exact 5.14). $N_\gamma$ has no exact closed form; this approximation avoids Terzaghi's chart-based $K_{p\gamma}$. [S17], [S18]
 
 ---
 
 ### C. Tearing and fracture
 
-#### F43. Phase-field crack surface
-
----
-
-**Purpose:** Represent a crack as a smooth damage field instead of a mesh cut.
-
-**Formula:**
-
-$$\int_\Gamma \mathcal G\,dA \approx \int_{\Omega_0}\left(\frac{(c-1)^2}{4l_0} + l_0\lvert\nabla_X c\rvert^2\right)\mathcal G\,dX, \qquad l_0 = 0.5\,\Delta x$$
-
-**Summary:** $c = 1$ healthy, $c = 0$ broken; $\mathcal G$ is energy release rate, $l_0$ crack width. Basis of particle tearing for bread and similar food. [S1]
-
----
-
-#### F44. Tension-only elastic degradation
+#### F31. Tension-only elastic degradation
 
 ---
 
@@ -751,35 +548,7 @@ $$\hat\Psi(F) = g(c)\,\Psi^+(F) + \Psi^-(F), \qquad g(c) = (1-r)c^2 + r, \quad r
 
 ---
 
-#### F45. Implicit phase-field damage update
-
----
-
-**Purpose:** Advance the damage field one step.
-
-**Formula:**
-
-$$\left(\frac{4l_0 M_c(1-r)\Psi^+}{\mathcal G} + M_c + \frac{1}{\Delta t}\right)c^{n+1} - 4l_0^2 M_c\nabla^2 c^{n+1} = M_c + \frac{c^n}{\Delta t}, \qquad M_c = \frac{\mathcal G}{2R_c l_0}$$
-
-**Summary:** A linear, heat-equation-like solve per step on the grid. [S1]
-
----
-
-#### F46. Local damage rule
-
----
-
-**Purpose:** Cheap per-particle damage without a field solve.
-
-**Formula:**
-
-$$c^{n+1} = \min\!\left(c^n,\; 1 - H_s\left(1 - \frac{\sigma_f}{\sigma_M}\right)\right)$$
-
-**Summary:** $H_s$ controls brittleness. Simple but cracks depend on mesh direction and resolution. [S1]
-
----
-
-#### F47. NACC yield surface
+#### F32. NACC yield surface
 
 ---
 
@@ -793,7 +562,7 @@ $$y(p,q) = q^2(1 + 2\beta) + M^2(p + \beta p_0)(p - p_0) \le 0, \qquad p_0 = K\s
 
 ---
 
-#### F48. Damage evolution with crack irreversibility
+#### F33. Damage evolution with crack irreversibility
 
 ---
 
@@ -807,7 +576,7 @@ $$\eta\,\dot d = (1-d)\,\tilde{\mathcal H} - \big(d - l_0^2\Delta d\big), \qquad
 
 ---
 
-#### F49. Fibre-aware crack driving force
+#### F34. Fibre-aware crack driving force
 
 ---
 
@@ -821,7 +590,7 @@ $$\tilde D = \zeta\left\langle\Phi(\sigma^+) - 1\right\rangle, \quad \sigma^+ = 
 
 ---
 
-#### F50. Explicit damage update
+#### F35. Explicit damage update
 
 ---
 
@@ -835,7 +604,7 @@ $$d_p^{n+1} = \min\!\left(1,\; d_p^n + \frac{\Delta t}{\eta}\Big\langle(1-d_p^n)
 
 ---
 
-#### F51. Edge stress and bond breaking
+#### F36. Edge stress and bond breaking
 
 ---
 
@@ -849,21 +618,7 @@ $$\sigma_{ij} = \hat d_{ij}^T\sigma\,\hat d_{ij}, \qquad \sigma_{cen} = \sum_{r\
 
 ---
 
-#### F52. Graph FEM plastic flow amount
-
----
-
-**Purpose:** Fraction of yield excess converted to plastic flow per step.
-
-**Formula:**
-
-$$\beta = \operatorname{clamp}\!\left(\frac{\nu\,\big(\lVert\sigma\rVert_2 - \sigma_{thres} - K\delta\big)}{\lVert\sigma\rVert_2},\; 0,\; 1\right)$$
-
-**Summary:** $\nu$ flow rate, $K$ hardening, $\delta$ accumulated flow; used with $F = F_e F_p$ for ductile tearing. [S3]
-
----
-
-#### F53. Strain split and deviatoric yield
+#### F37. Strain split and deviatoric yield
 
 ---
 
@@ -877,7 +632,7 @@ $$\varepsilon = \varepsilon^p + \varepsilon^e, \qquad \varepsilon' = \varepsilon
 
 ---
 
-#### F54. Plastic flow with plastic limit
+#### F38. Plastic flow with plastic limit
 
 ---
 
@@ -891,7 +646,7 @@ $$\Delta\varepsilon^p = \frac{\lVert\varepsilon'\rVert - \gamma_1}{\lVert\vareps
 
 ---
 
-#### F55. Green strain and membrane stress
+#### F39. Green strain and membrane stress
 
 ---
 
@@ -905,7 +660,7 @@ $$G = \tfrac12(F^TF - I), \qquad \sigma = k_s\big((1-\nu)G + \nu\operatorname{tr
 
 ---
 
-#### F56. Discrete bending strain and sheet energy
+#### F40. Discrete bending strain and sheet energy
 
 ---
 
@@ -919,7 +674,7 @@ $$S = \frac{1}{2A}\sum_{i=1}^3(\theta_i - \theta_i^R)\,l_i\,t_it_i^T, \qquad E =
 
 ---
 
-#### F57. Separation strength
+#### F41. Separation strength
 
 ---
 
@@ -935,7 +690,7 @@ Fracture if $s_{sep} > \tau = \tau_V h$; bound $s_{sep} \le 2\max\lambda_i(\sigm
 
 ---
 
-#### F58. Bending fracture factor
+#### F42. Bending fracture factor
 
 ---
 
@@ -949,7 +704,7 @@ $$F_B = F\left(I + \tfrac12\,\alpha\,h\,II^*\right)$$
 
 ---
 
-#### F59. Stretching plasticity rate and thinning
+#### F43. Stretching plasticity rate and thinning
 
 ---
 
@@ -963,7 +718,7 @@ $$\gamma = \operatorname{clamp}\big(\Delta t\,\mu(\sigma_M - \sigma_0),\,0,\,1\b
 
 ---
 
-#### F60. Bending plasticity update
+#### F44. Bending plasticity update
 
 ---
 
@@ -977,7 +732,7 @@ $$S_p \leftarrow S_p + \frac{S_{el}}{\lVert S_{el}\rVert}\big(\lVert S_{el}\rVer
 
 ---
 
-#### F61. Fracture remeshing size
+#### F45. Fracture remeshing size
 
 ---
 
@@ -993,7 +748,7 @@ $$M_{frac} = \left(\frac{2\lambda}{\tau\,x_{min}}\right)^2 I$$
 
 ### D. Liquids and continuum transfer
 
-#### F62. Incompressible Euler equations
+#### F46. Incompressible Euler equations
 
 ---
 
@@ -1007,7 +762,7 @@ $$\frac{\partial u}{\partial t} + u\cdot\nabla u + \frac{1}{\rho}\nabla p = g, \
 
 ---
 
-#### F63. Pressure projection
+#### F47. Pressure projection
 
 ---
 
@@ -1021,7 +776,7 @@ $$\nabla\cdot\left(\frac{\Delta t}{\rho}\nabla p\right) = \nabla\cdot u^*, \qqua
 
 ---
 
-#### F64. CFL time-step limit
+#### F48. CFL time-step limit
 
 ---
 
@@ -1035,21 +790,7 @@ $$\Delta t \le C\,\frac{\Delta x}{u_{max}}$$
 
 ---
 
-#### F65. PIC-FLIP velocity blend
-
----
-
-**Purpose:** Update particle velocities from the grid with a tunable mix of smoothing and detail.
-
-**Formula:**
-
-$$u_p \leftarrow \alpha\,u_{grid}(x_p) + (1-\alpha)\big(u_p + \Delta u_{grid}(x_p)\big)$$
-
-**Summary:** PIC ($\alpha = 1$) is smooth but viscous, FLIP ($\alpha = 0$) keeps detail but is noisy; small PIC fractions suit water, larger ones sand. Blender's "FLIP Ratio" is $1-\alpha$. [S6], [S7], [S10]
-
----
-
-#### F66. MPM governing equations
+#### F49. MPM governing equations
 
 ---
 
@@ -1063,7 +804,7 @@ $$\frac{D\rho}{Dt} + \rho\nabla\cdot v = 0, \qquad \rho\frac{Dv}{Dt} = \nabla\cd
 
 ---
 
-#### F67. APIC particle to grid
+#### F50. APIC particle to grid
 
 ---
 
@@ -1077,7 +818,7 @@ $$m_i v_i = \sum_p w_{ip}\,m_p\Big(v_p + B_p D_p^{-1}(x_i - x_p)\Big), \qquad D_
 
 ---
 
-#### F68. APIC grid to particle
+#### F51. APIC grid to particle
 
 ---
 
@@ -1091,7 +832,7 @@ $$v_p = \sum_i w_{ip}\,\tilde v_i, \qquad B_p = \sum_i w_{ip}\,\tilde v_i\,(x_i 
 
 ---
 
-#### F69. SPH field interpolation
+#### F52. SPH field interpolation
 
 ---
 
@@ -1105,7 +846,7 @@ $$A(x) = \sum_j m_j\frac{A_j}{\rho_j}W(x - x_j, h)$$
 
 ---
 
-#### F70. SPH pressure force for mixed sizes
+#### F53. SPH pressure force for mixed sizes
 
 ---
 
@@ -1119,7 +860,7 @@ $$F_i^P = -k\,m_i\sum_{j\ne i}m_j\left(\frac{\rho_i - \rho_0}{\rho_i^2} + \frac{
 
 ---
 
-#### F71. SPH artificial viscosity
+#### F54. SPH artificial viscosity
 
 ---
 
@@ -1133,7 +874,7 @@ $$F_i^{Vis} = -\eta\,m_i\sum_{j\ne i}m_j\,\Pi_{ij}\,\frac{\nabla_i(W_{h_i} + W_{
 
 ---
 
-#### F72. Mixed-size neighbour criterion
+#### F55. Mixed-size neighbour criterion
 
 ---
 
@@ -1147,7 +888,7 @@ $$\lVert x_i - x_j\rVert \le 2\max(h_i, h_j)$$
 
 ---
 
-#### F73. Adaptive character field
+#### F56. Adaptive character field
 
 ---
 
@@ -1161,7 +902,7 @@ $$c_f = \frac{\alpha\,\dfrac{d_i}{d_{max}} + \beta\left(1 - \dfrac{f_i}{f_{max}}
 
 ---
 
-#### F74. Split and merge rule
+#### F57. Split and merge rule
 
 ---
 
@@ -1175,7 +916,7 @@ $$\text{split if } c_f < T, \qquad \text{merge if } c_f \ge 2T, \qquad \text{kee
 
 ---
 
-#### F75. Collider pre-subdivision criterion
+#### F58. Collider pre-subdivision criterion
 
 ---
 
@@ -1191,35 +932,20 @@ $$\max\big(\lVert a_j - b_j\rVert,\, \lVert c_j - b_j\rVert,\, \lVert a_j - c_j\
 
 ### E. Neighbour search
 
-#### F76. Uniform grid cell index
-
+#### F59. Uniform grid cell index
 ---
 
 **Purpose:** Bin particles into grid cells for neighbour search.
 
 **Formula:**
 
-$$c = \left\lfloor\frac{x - x_{min}}{\Delta x}\right\rfloor, \qquad \text{key} = c_x + n_x\,(c_y + n_y\,c_z), \qquad \Delta x \approx \text{largest diameter}$$
+$$c = \left\lfloor\frac{x - x_{min}}{\Delta x}\right\rfloor, \qquad \Delta x \approx \text{largest grain diameter}$$
 
-**Summary:** Sort particles by key, then find each cell's start and end; neighbours lie in the 27 surrounding cells. Sorting is faster and deterministic compared with atomics. [S19]
-
----
-
-#### F77. Spatial hash
+**Summary:** Key each cell with the Morton order (F60), sort with counting-sort offsets (F61), then read neighbours from the 27 surrounding cells. Sorting is faster and deterministic compared with atomics. [S19], [S22]
 
 ---
 
-**Purpose:** Map unbounded cell coordinates to a fixed-size table.
-
-**Formula:**
-
-$$\text{hash}(i,j,k) = \big(i\,p_1 \oplus j\,p_2 \oplus k\,p_3\big) \bmod n, \qquad p_1 = 73856093,\; p_2 = 19349663,\; p_3 = 83492791$$
-
-**Summary:** For very large or sparse domains; use a prime table size and 64-bit integers. Collisions put unrelated cells together, so distances must still be checked. [S21]
-
----
-
-#### F78. Morton Z-order key
+#### F60. Morton Z-order key
 
 ---
 
@@ -1233,7 +959,7 @@ $$z(i,j,k) = \ldots k_1 j_1 i_1\, k_0 j_0 i_0 \quad (\text{bits of } i, j, k \te
 
 ---
 
-#### F79. Counting sort offsets
+#### F61. Counting sort offsets
 
 ---
 
@@ -1247,7 +973,7 @@ $$\text{offset}[b] = \sum_{b' < b}\text{count}[b'], \qquad \text{position}(p) = 
 
 ---
 
-#### F80. Neighbour index delta encoding
+#### F62. Neighbour index delta encoding
 
 ---
 
@@ -1263,7 +989,7 @@ $$\Delta_k = j_k - j_{k-1}, \qquad j_1 < j_2 < \ldots$$
 
 ### F. Floating-point precision
 
-#### F81. Rounding error model and machine epsilon
+#### F63. Rounding error model and machine epsilon
 
 ---
 
@@ -1277,7 +1003,7 @@ $$\operatorname{fl}(a\circ b) = (a\circ b)(1 + \delta), \qquad \lvert\delta\rver
 
 ---
 
-#### F82. Kahan compensated summation
+#### F64. Kahan compensated summation
 
 ---
 
@@ -1291,7 +1017,7 @@ $$y = x - c, \qquad t = s + y, \qquad c = (t - s) - y, \qquad s = t$$
 
 ---
 
-#### F83. Fused multiply-add
+#### F65. Fused multiply-add
 
 ---
 
@@ -1305,7 +1031,7 @@ $$\operatorname{FMA}(X, Y, Z) = \operatorname{rn}(X\times Y + Z) \quad\text{vs}\
 
 ---
 
-#### F84. Floating-point step size
+#### F66. Floating-point step size
 
 ---
 
@@ -1319,7 +1045,7 @@ $$\text{step} = 2^{\,e - m} \text{ for values in } [2^e, 2^{e+1}), \qquad \text{
 
 ---
 
-#### F85. Reproducible summation by pre-rounding
+#### F67. Reproducible summation by pre-rounding
 
 ---
 
@@ -1359,7 +1085,6 @@ Each entry links to its extract. ⚠️ marks sources whose extract was written 
 | S18 | Terzaghi, *Theoretical Soil Mechanics*, Wiley, 1943, via the Wikipedia article on bearing capacity. [Link](https://en.wikipedia.org/wiki/Bearing_capacity) | [extract](extracts/03-bearing-shear-contact/terzaghi-1943-bearing-capacity.md) |
 | S19 | Green, "Particle Simulation using CUDA", NVIDIA, 2010. [Link](https://developer.download.nvidia.com/assets/cuda/files/particles.pdf) | [extract](extracts/04-gpu-neighbour-search/green-2010-cuda-particles.md) |
 | S20 | Hoetzlein, "Fast Fixed-Radius Nearest Neighbors: Interactive Million-Particle Fluids", GTC 2014. [Link](https://ramakarl.com/pdfs/2014_Hoetzlein_FastFixedRadius_Neighbors.pdf) | [extract](extracts/04-gpu-neighbour-search/hoetzlein-2014-fixed-radius-neighbours.md) |
-| S21 | Teschner, Heidelberger, Müller, Pomeranets, Gross, "Optimized Spatial Hashing for Collision Detection of Deformable Objects", VMV 2003. [Link](https://cgweb.informatik.uni-freiburg.de/publications/2003_VMV_collisionDetectionHashing.pdf) | [extract](extracts/04-gpu-neighbour-search/teschner-2003-spatial-hashing.md) |
 | S22 | Ihmsen, Akinci, Becker, Teschner, "A Parallel SPH Implementation on Multi-Core CPUs", Computer Graphics Forum 30(1), 2011. [Link](https://diglib.eg.org/handle/10.1111/v30i1pp099-112) | [extract](extracts/04-gpu-neighbour-search/ihmsen-2011-parallel-sph-cpu.md) |
 | S23 | Band, Gissler, Teschner, "Compressed Neighbour Lists for SPH", Computer Graphics Forum 39(1), 2020. [DOI](https://doi.org/10.1111/cgf.13890) | [extract](extracts/04-gpu-neighbour-search/band-2020-compressed-neighbour-lists.md) |
 | S24 | Goldberg, "What Every Computer Scientist Should Know About Floating-Point Arithmetic", ACM Computing Surveys 23(1), 1991. [DOI](https://doi.org/10.1145/103162.103163) | [extract](extracts/05-floating-point-precision/goldberg-1991-floating-point.md) |
@@ -1367,4 +1092,4 @@ Each entry links to its extract. ⚠️ marks sources whose extract was written 
 | S26 | Micikevicius et al., "FP8 Formats for Deep Learning", arXiv:2209.05433, 2022. [arXiv](https://arxiv.org/abs/2209.05433) | [extract](extracts/05-floating-point-precision/micikevicius-2022-fp8-formats.md) |
 | S27 | ⚠️ Demmel, Nguyen, "Fast Reproducible Floating-Point Summation", ARITH 2013. [Slides](https://bebop.cs.berkeley.edu/reproblas/docs/talks/SC13.pdf) | [extract](extracts/05-floating-point-precision/demmel-nguyen-2013-reproducible-summation.md) |
 
-One extract contains no formulas and is not cited here: the PyTorch deterministic-algorithms page, which lists operations rather than equations.
+Not cited here: the PyTorch deterministic-algorithms page (no formulas), and Teschner et al. 2003 (S21), whose only formula, the spatial hash, was removed as redundant for bounded domains.

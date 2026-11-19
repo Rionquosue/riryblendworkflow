@@ -229,6 +229,10 @@ GPU tests need real hardware, so they run on your machine or a GPU CI runner; th
 - [ ] Is a 2–3 GB one-time solver download acceptable for your users, or should a smaller CPU-only install be the default?
 - [ ] Should the solver live in the Riry Tools repository or in its own repository with its own releases?
 
+## Formulas
+
+All 84 formulas the solver may use, sorted by purpose and solving method, are in [formula-catalogue.md](formula-catalogue.md) (the *Formula catalogue* tab of the doc); the full formulas and sources are in [formulatable.md](formulatable.md).
+
 ## Reading list
 
 One extract per reference, with its key equations and takeaways, is in [extracts/](extracts/README.md).

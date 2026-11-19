@@ -65,34 +65,36 @@ Redundant formulas (those superseded by a more accurate or more efficient one in
 
 **D. Liquids and continuum transfer**
 
-- [F46. Incompressible Euler equations](#f46-incompressible-euler-equations)
+- [F46. Navier-Stokes momentum with variable viscosity](#f46-navier-stokes-momentum-with-variable-viscosity)
 - [F47. Pressure projection](#f47-pressure-projection)
 - [F48. CFL time-step limit](#f48-cfl-time-step-limit)
-- [F49. MPM governing equations](#f49-mpm-governing-equations)
-- [F50. APIC particle to grid](#f50-apic-particle-to-grid)
-- [F51. APIC grid to particle](#f51-apic-grid-to-particle)
-- [F52. SPH field interpolation](#f52-sph-field-interpolation)
-- [F53. SPH pressure force for mixed sizes](#f53-sph-pressure-force-for-mixed-sizes)
-- [F54. SPH artificial viscosity](#f54-sph-artificial-viscosity)
-- [F55. Mixed-size neighbour criterion](#f55-mixed-size-neighbour-criterion)
-- [F56. Adaptive character field](#f56-adaptive-character-field)
-- [F57. Split and merge rule](#f57-split-and-merge-rule)
-- [F58. Collider pre-subdivision criterion](#f58-collider-pre-subdivision-criterion)
+- [F49. Ghost-fluid free surface](#f49-ghost-fluid-free-surface)
+- [F50. Surface tension pressure jump](#f50-surface-tension-pressure-jump)
+- [F51. MPM governing equations](#f51-mpm-governing-equations)
+- [F52. APIC particle to grid](#f52-apic-particle-to-grid)
+- [F53. APIC grid to particle](#f53-apic-grid-to-particle)
+- [F54. SPH field interpolation](#f54-sph-field-interpolation)
+- [F55. SPH pressure force for mixed sizes](#f55-sph-pressure-force-for-mixed-sizes)
+- [F56. SPH artificial viscosity](#f56-sph-artificial-viscosity)
+- [F57. Mixed-size neighbour criterion](#f57-mixed-size-neighbour-criterion)
+- [F58. Adaptive character field](#f58-adaptive-character-field)
+- [F59. Split and merge rule](#f59-split-and-merge-rule)
+- [F60. Collider pre-subdivision criterion](#f60-collider-pre-subdivision-criterion)
 
 **E. Neighbour search**
 
-- [F59. Uniform grid cell index](#f59-uniform-grid-cell-index)
-- [F60. Morton Z-order key](#f60-morton-z-order-key)
-- [F61. Counting sort offsets](#f61-counting-sort-offsets)
-- [F62. Neighbour index delta encoding](#f62-neighbour-index-delta-encoding)
+- [F61. Uniform grid cell index](#f61-uniform-grid-cell-index)
+- [F62. Morton Z-order key](#f62-morton-z-order-key)
+- [F63. Counting sort offsets](#f63-counting-sort-offsets)
+- [F64. Neighbour index delta encoding](#f64-neighbour-index-delta-encoding)
 
 **F. Floating-point precision**
 
-- [F63. Rounding error model and machine epsilon](#f63-rounding-error-model-and-machine-epsilon)
-- [F64. Kahan compensated summation](#f64-kahan-compensated-summation)
-- [F65. Fused multiply-add](#f65-fused-multiply-add)
-- [F66. Floating-point step size](#f66-floating-point-step-size)
-- [F67. Reproducible summation by pre-rounding](#f67-reproducible-summation-by-pre-rounding)
+- [F65. Rounding error model and machine epsilon](#f65-rounding-error-model-and-machine-epsilon)
+- [F66. Kahan compensated summation](#f66-kahan-compensated-summation)
+- [F67. Fused multiply-add](#f67-fused-multiply-add)
+- [F68. Floating-point step size](#f68-floating-point-step-size)
+- [F69. Reproducible summation by pre-rounding](#f69-reproducible-summation-by-pre-rounding)
 
 ## 2. Body
 
@@ -748,17 +750,17 @@ $$M_{frac} = \left(\frac{2\lambda}{\tau\,x_{min}}\right)^2 I$$
 
 ### D. Liquids and continuum transfer
 
-#### F46. Incompressible Euler equations
+#### F46. Navier-Stokes momentum with variable viscosity
 
 ---
 
-**Purpose:** Equations of motion for an inviscid incompressible liquid.
+**Purpose:** Equations of motion for an incompressible liquid, including viscosity that may vary in space.
 
 **Formula:**
 
-$$\frac{\partial u}{\partial t} + u\cdot\nabla u + \frac{1}{\rho}\nabla p = g, \qquad \nabla\cdot u = 0$$
+$$\frac{Du}{Dt} + \frac{1}{\rho}\nabla p = g + \frac{1}{\rho}\nabla\cdot\big(\mu(\nabla u + \nabla u^T)\big), \qquad \nabla\cdot u = 0$$
 
-**Summary:** Solved by splitting each step into advection, body forces and projection. ⚠️ Source recalled. [S7]
+**Summary:** Solved by splitting each step into advection, body forces ($u \leftarrow u + \Delta t\,g$) and projection. Reduces to the inviscid Euler equations at $\mu = 0$ and to the constant-viscosity form when $\mu$ is uniform, but only this form conserves angular momentum with varying viscosity (mud, slime). Integrate the viscous term implicitly: explicit integration needs $\Delta t < \Delta x^2\rho/(12\mu_{max})$. [S7]
 
 ---
 
@@ -770,9 +772,9 @@ $$\frac{\partial u}{\partial t} + u\cdot\nabla u + \frac{1}{\rho}\nabla p = g, \
 
 **Formula:**
 
-$$\nabla\cdot\left(\frac{\Delta t}{\rho}\nabla p\right) = \nabla\cdot u^*, \qquad u^{n+1} = u^* - \frac{\Delta t}{\rho}\nabla p$$
+$$\nabla\cdot\left(\frac{\Delta t}{\rho}\nabla p\right) = \nabla\cdot u^*, \qquad u^{n+1} = u^* - \frac{\Delta t}{\rho}\nabla p, \qquad \text{solve } Ap = b \text{ until } \lVert b - Ap\rVert \le 10^{-6}\lVert b\rVert$$
 
-**Summary:** Sparse symmetric positive-definite solve per step; the main cost of a FLIP or APIC liquid. ⚠️ Source recalled. [S6], [S7]
+**Summary:** Discretised on a staggered (MAC) grid as one equation per fluid cell; solve with MIC(0)-preconditioned conjugate gradient ($\tau = 0.97$, $\sigma = 0.25$). Usually the most expensive step of a grid liquid. [S6], [S7]
 
 ---
 
@@ -784,13 +786,41 @@ $$\nabla\cdot\left(\frac{\Delta t}{\rho}\nabla p\right) = \nabla\cdot u^*, \qqua
 
 **Formula:**
 
-$$\Delta t \le C\,\frac{\Delta x}{u_{max}}$$
+$$\Delta t \le \frac{C\,\Delta x}{u_{max}}, \qquad u_{max} = \max\lvert u^n\rvert + \sqrt{C\,\Delta x\,\lvert g\rvert}, \qquad C \approx 5$$
 
-**Summary:** Bridson allows $C$ up to about 5 for semi-Lagrangian advection; Blender exposes $C$ as "CFL Number" and subdivides steps when exceeded. [S7], [S10]
+**Summary:** Including gravity in the speed estimate keeps the limit finite when the liquid starts at rest. An accuracy limit, since semi-Lagrangian advection is unconditionally stable; also clamp the step to the end of the frame. Blender exposes $C$ as "CFL Number" and subdivides steps when it is exceeded. [S7], [S10]
 
 ---
 
-#### F49. MPM governing equations
+#### F49. Ghost-fluid free surface
+
+---
+
+**Purpose:** Place the free-surface pressure condition at the true liquid surface inside a grid cell.
+
+**Formula:**
+
+$$\theta = \frac{\phi_i}{\phi_i - \phi_{i+1}}, \qquad p^G_{i+1} = \frac{\phi_{i+1}}{\phi_i}\,p_i, \qquad u^{n+1}_{i+1/2} = u_{i+1/2} - \frac{\Delta t}{\rho}\,\frac{\phi_{i+1} - \phi_i}{\phi_i}\,\frac{p_i}{\Delta x}$$
+
+**Summary:** For a water cell $i$ ($\phi \le 0$) next to an air cell $i+1$. Replaces setting $p = 0$ at the air cell's centre, which leaves voxel staircases and frozen sub-cell ripples; it only increases the matrix diagonal. Guard against $\phi_i$ near 0. [S7]
+
+---
+
+#### F50. Surface tension pressure jump
+
+---
+
+**Purpose:** Pull a liquid surface toward smaller area.
+
+**Formula:**
+
+$$p_{surface} = \gamma\,\kappa, \qquad \kappa = \nabla\cdot\nabla\phi, \qquad \Delta t \le O\!\left(\Delta x^{3/2}\sqrt{\rho/\gamma}\right)$$
+
+**Summary:** Used as the ghost-fluid surface pressure instead of 0. $\gamma \approx 0.073$ J/m² for water and air. Explicit treatment gives the time-step limit shown; it matters only for small-scale drops and splashes. [S7]
+
+---
+
+#### F51. MPM governing equations
 
 ---
 
@@ -804,7 +834,7 @@ $$\frac{D\rho}{Dt} + \rho\nabla\cdot v = 0, \qquad \rho\frac{Dv}{Dt} = \nabla\cd
 
 ---
 
-#### F50. APIC particle to grid
+#### F52. APIC particle to grid
 
 ---
 
@@ -818,7 +848,7 @@ $$m_i v_i = \sum_p w_{ip}\,m_p\Big(v_p + B_p D_p^{-1}(x_i - x_p)\Big), \qquad D_
 
 ---
 
-#### F51. APIC grid to particle
+#### F53. APIC grid to particle
 
 ---
 
@@ -832,7 +862,7 @@ $$v_p = \sum_i w_{ip}\,\tilde v_i, \qquad B_p = \sum_i w_{ip}\,\tilde v_i\,(x_i 
 
 ---
 
-#### F52. SPH field interpolation
+#### F54. SPH field interpolation
 
 ---
 
@@ -846,7 +876,7 @@ $$A(x) = \sum_j m_j\frac{A_j}{\rho_j}W(x - x_j, h)$$
 
 ---
 
-#### F53. SPH pressure force for mixed sizes
+#### F55. SPH pressure force for mixed sizes
 
 ---
 
@@ -860,7 +890,7 @@ $$F_i^P = -k\,m_i\sum_{j\ne i}m_j\left(\frac{\rho_i - \rho_0}{\rho_i^2} + \frac{
 
 ---
 
-#### F54. SPH artificial viscosity
+#### F56. SPH artificial viscosity
 
 ---
 
@@ -874,7 +904,7 @@ $$F_i^{Vis} = -\eta\,m_i\sum_{j\ne i}m_j\,\Pi_{ij}\,\frac{\nabla_i(W_{h_i} + W_{
 
 ---
 
-#### F55. Mixed-size neighbour criterion
+#### F57. Mixed-size neighbour criterion
 
 ---
 
@@ -888,7 +918,7 @@ $$\lVert x_i - x_j\rVert \le 2\max(h_i, h_j)$$
 
 ---
 
-#### F56. Adaptive character field
+#### F58. Adaptive character field
 
 ---
 
@@ -902,7 +932,7 @@ $$c_f = \frac{\alpha\,\dfrac{d_i}{d_{max}} + \beta\left(1 - \dfrac{f_i}{f_{max}}
 
 ---
 
-#### F57. Split and merge rule
+#### F59. Split and merge rule
 
 ---
 
@@ -916,7 +946,7 @@ $$\text{split if } c_f < T, \qquad \text{merge if } c_f \ge 2T, \qquad \text{kee
 
 ---
 
-#### F58. Collider pre-subdivision criterion
+#### F60. Collider pre-subdivision criterion
 
 ---
 
@@ -932,7 +962,7 @@ $$\max\big(\lVert a_j - b_j\rVert,\, \lVert c_j - b_j\rVert,\, \lVert a_j - c_j\
 
 ### E. Neighbour search
 
-#### F59. Uniform grid cell index
+#### F61. Uniform grid cell index
 ---
 
 **Purpose:** Bin particles into grid cells for neighbour search.
@@ -941,11 +971,11 @@ $$\max\big(\lVert a_j - b_j\rVert,\, \lVert c_j - b_j\rVert,\, \lVert a_j - c_j\
 
 $$c = \left\lfloor\frac{x - x_{min}}{\Delta x}\right\rfloor, \qquad \Delta x \approx \text{largest grain diameter}$$
 
-**Summary:** Key each cell with the Morton order (F60), sort with counting-sort offsets (F61), then read neighbours from the 27 surrounding cells. Sorting is faster and deterministic compared with atomics. [S19], [S22]
+**Summary:** Key each cell with the Morton order (F62), sort with counting-sort offsets (F63), then read neighbours from the 27 surrounding cells. Sorting is faster and deterministic compared with atomics. [S19], [S22]
 
 ---
 
-#### F60. Morton Z-order key
+#### F62. Morton Z-order key
 
 ---
 
@@ -959,7 +989,7 @@ $$z(i,j,k) = \ldots k_1 j_1 i_1\, k_0 j_0 i_0 \quad (\text{bits of } i, j, k \te
 
 ---
 
-#### F61. Counting sort offsets
+#### F63. Counting sort offsets
 
 ---
 
@@ -973,7 +1003,7 @@ $$\text{offset}[b] = \sum_{b' < b}\text{count}[b'], \qquad \text{position}(p) = 
 
 ---
 
-#### F62. Neighbour index delta encoding
+#### F64. Neighbour index delta encoding
 
 ---
 
@@ -989,7 +1019,7 @@ $$\Delta_k = j_k - j_{k-1}, \qquad j_1 < j_2 < \ldots$$
 
 ### F. Floating-point precision
 
-#### F63. Rounding error model and machine epsilon
+#### F65. Rounding error model and machine epsilon
 
 ---
 
@@ -1003,7 +1033,7 @@ $$\operatorname{fl}(a\circ b) = (a\circ b)(1 + \delta), \qquad \lvert\delta\rver
 
 ---
 
-#### F64. Kahan compensated summation
+#### F66. Kahan compensated summation
 
 ---
 
@@ -1017,7 +1047,7 @@ $$y = x - c, \qquad t = s + y, \qquad c = (t - s) - y, \qquad s = t$$
 
 ---
 
-#### F65. Fused multiply-add
+#### F67. Fused multiply-add
 
 ---
 
@@ -1031,7 +1061,7 @@ $$\operatorname{FMA}(X, Y, Z) = \operatorname{rn}(X\times Y + Z) \quad\text{vs}\
 
 ---
 
-#### F66. Floating-point step size
+#### F68. Floating-point step size
 
 ---
 
@@ -1045,7 +1075,7 @@ $$\text{step} = 2^{\,e - m} \text{ for values in } [2^e, 2^{e+1}), \qquad \text{
 
 ---
 
-#### F67. Reproducible summation by pre-rounding
+#### F69. Reproducible summation by pre-rounding
 
 ---
 
@@ -1071,7 +1101,7 @@ Each entry links to its extract. ⚠️ marks sources whose extract was written 
 | S4 | O'Brien, Bargteil, Hodgins, "Graphical Modeling and Animation of Ductile Fracture", ACM TOG 21(3), 2002. [Link](https://escholarship.org/uc/item/1pb4c21m) | [extract](extracts/01-tearing/obrien-2002-ductile-fracture.md) |
 | S5 | Pfaff, Narain, de Joya, O'Brien, "Adaptive Tearing and Cracking of Thin Sheets", ACM TOG 33(4), 2014. [Link](https://escholarship.org/uc/item/1mc8b47z) | [extract](extracts/01-tearing/pfaff-2014-adaptive-tearing-thin-sheets.md) |
 | S6 | Zhu, Bridson, "Animating Sand as a Fluid", ACM TOG 24(3), 2005. [Link](https://www.cs.ubc.ca/~rbridson/docs/zhu-siggraph05-sandfluid.pdf) | [extract](extracts/02-flip-and-granular-liquids/zhu-bridson-2005-sand-as-fluid.md) |
-| S7 | ⚠️ Bridson, *Fluid Simulation for Computer Graphics*, 2nd ed., CRC Press, 2015. [Link](https://www.routledge.com/Fluid-Simulation-for-Computer-Graphics/Bridson/p/book/9781482232837) | [extract](extracts/02-flip-and-granular-liquids/bridson-2015-fluid-simulation-book.md) |
+| S7 | Bridson, *Fluid Simulation for Computer Graphics*, 2nd ed., CRC Press, 2015. [Link](https://www.routledge.com/Fluid-Simulation-for-Computer-Graphics/Bridson/p/book/9781482232837) | [extract](extracts/02-flip-and-granular-liquids/bridson-2015-fluid-simulation-book.md) |
 | S8 | Jiang, Schroeder, Selle, Teran, Stomakhin, "The Affine Particle-In-Cell Method", ACM TOG 34(4), 2015. [DOI](https://doi.org/10.1145/2766996) | [extract](extracts/02-flip-and-granular-liquids/jiang-2015-apic.md) |
 | S9 | Klár, Gast, Pradhana, Fu, Schroeder, Jiang, Teran, "Drucker-Prager Elastoplasticity for Sand Animation", ACM TOG 35(4), 2016. [DOI](https://doi.org/10.1145/2897824.2925906) | [extract](extracts/02-flip-and-granular-liquids/klar-2016-drucker-prager-sand.md) |
 | S10 | Blender Foundation, Blender Manual 5.0, "Fluid Domain Settings". [Link](https://docs.blender.org/manual/en/5.0/physics/fluid/type/domain/settings.html) | [extract](extracts/02-flip-and-granular-liquids/blender-manual-fluid-domain-settings.md) |

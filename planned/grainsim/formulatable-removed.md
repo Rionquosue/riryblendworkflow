@@ -100,3 +100,29 @@ Formulas removed from [formulatable.md](formulatable.md) because another formula
 | F83 | F65 |
 | F84 | F66 |
 | F85 | F67 |
+
+## Later changes
+
+After reading Bridson's book in full: the inviscid Euler equations were replaced by the variable-viscosity Navier–Stokes form (more general; reduces to Euler at zero viscosity), and two formulas were added after the CFL limit (ghost-fluid free surface, surface tension), shifting later numbers:
+
+| Before | After |
+| --- | --- |
+| F49 | F51 |
+| F50 | F52 |
+| F51 | F53 |
+| F52 | F54 |
+| F53 | F55 |
+| F54 | F56 |
+| F55 | F57 |
+| F56 | F58 |
+| F57 | F59 |
+| F58 | F60 |
+| F59 | F61 |
+| F60 | F62 |
+| F61 | F63 |
+| F62 | F64 |
+| F63 | F65 |
+| F64 | F66 |
+| F65 | F67 |
+| F66 | F68 |
+| F67 | F69 |

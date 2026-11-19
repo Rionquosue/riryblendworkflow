@@ -24,7 +24,7 @@ Equations were transcribed from text extracted from PDFs, which scrambles fracti
 | Extract | Source |
 | --- | --- |
 | [Animating sand as a fluid (Zhu, Bridson 2005)](02-flip-and-granular-liquids/zhu-bridson-2005-sand-as-fluid.md) | Read |
-| [Fluid Simulation for Computer Graphics (Bridson 2015)](02-flip-and-granular-liquids/bridson-2015-fluid-simulation-book.md) | ⚠️ Recalled |
+| [Fluid Simulation for Computer Graphics (Bridson 2015)](02-flip-and-granular-liquids/bridson-2015-fluid-simulation-book.md) | Read: equations, time steps, pressure, particle methods, water and viscosity sections (copy not stored here) |
 | [APIC (Jiang et al. 2015)](02-flip-and-granular-liquids/jiang-2015-apic.md) | Read |
 | [Drucker–Prager sand (Klár et al. 2016)](02-flip-and-granular-liquids/klar-2016-drucker-prager-sand.md) | Read |
 | [Blender Manual: fluid domain settings](02-flip-and-granular-liquids/blender-manual-fluid-domain-settings.md) | Read |

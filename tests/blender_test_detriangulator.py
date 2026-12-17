@@ -79,6 +79,28 @@ uv = bm.loops.layers.uv.verify()
 edge.link_loops[0][uv].uv.x = 1
 check(0)
 assert len(bm.faces) == 2
+# Two competing diagonals. Only the less square pair has a mirrored quad.
+fan = [(2, 0)] + [(2 + math.cos(math.radians(a)), math.sin(math.radians(a)))
+                  for a in (0, 45, 90, 150)]
+tris = [(0, 1, 2), (0, 2, 3), (0, 3, 4)]
+for axis in ("X", "Y", "NONE"):
+    points = fan + [(-x, y) for x, y in fan]
+    if axis == "Y":
+        points = [(y, x) for x, y in points]
+    build(points, tris + [(5, 9, 8, 7)])
+    bm.verts.ensure_lookup_table()
+    ref = next(f for f in bm.faces if len(f.verts) == 4)
+    ref.select_set(False)
+    assert bpy.ops.riry.detriangulator(symmetry=axis) == {"FINISHED"}
+    assert ref.is_valid and not ref.select
+    assert (bm.edges.get((bm.verts[0], bm.verts[3])) is None) == (axis != "NONE")
+# Both sides triangulated, with opposite splits across the intended quad.
+build(fan + [(-x, y) for x, y in fan], tris + [(5, 7, 6), (5, 9, 7), (7, 9, 8)])
+bm.verts.ensure_lookup_table()
+check(2)
+assert bm.edges.get((bm.verts[0], bm.verts[3])) is None
+assert bm.edges.get((bm.verts[7], bm.verts[9])) is None
+
 
 bpy.ops.object.mode_set(mode="OBJECT")
 ui.unregister()

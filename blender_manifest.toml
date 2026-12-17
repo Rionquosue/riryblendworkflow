@@ -13,6 +13,9 @@ license = [
   "SPDX:GPL-3.0-or-later",
 ]
 
+[permissions]
+network = "Check and install releases from GitHub"
+
 [build]
 paths_exclude_pattern = [
   "__pycache__/",

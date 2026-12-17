@@ -35,6 +35,24 @@ flatness, opposite-edge alignment, and corner angles. It skips UV splits, seams,
 sharp edges, and material or shading boundaries. Ambiguous topology may differ
 from the original quad layout.
 
+Use **Adjust Last Operation (F9) > Symmetry** to choose local X (default),
+Y, Z, or Off. Matching quads on the opposite side can guide ambiguous pairs
+even when unselected. Mirrored triangle pairs can use different diagonals.
+Only selected triangles are modified.
+
+### Updates
+
+Install the release ZIP as a Blender extension and enable Blender's online access.
+For this private repository, set the environment variable `RIRY_GITHUB_TOKEN`
+before launching Blender. Use a fine-grained token scoped to this repository
+with read-only Contents access. The add-on does not store the token.
+
+Use **Riry Tools > Update to Latest Release** to check and install once.
+Enable **Preferences > Add-ons > Riry Blend Workflow > Auto-update on startup**
+for automatic installation at launch. This is off by default. The updater uses
+GitHub's latest published stable release and checks the ZIP's SHA-256 digest,
+extension ID, version, and Blender compatibility before invoking Blender's installer.
+
 ### `arpexport.py`
 
 Auto-Rig Pro export-preparation workflow. Its first tool creates an ARP basic-face

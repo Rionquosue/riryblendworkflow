@@ -2,6 +2,7 @@ from collections import defaultdict, deque
 
 import bmesh
 import bpy
+from mathutils.kdtree import KDTree
 
 
 def _score(edge, uv_layers):
@@ -45,7 +46,57 @@ def _score(edge, uv_layers):
     return flatness + alignment - skew
 
 
-def _diagonals(bm):
+def _mirror_hints(bm, scores, choices, axis):
+    """Match quad footprints across the local origin, even with flipped diagonals."""
+    ambiguous = [e for e in scores if any(len(choices[f]) > 1 for f in e.link_faces)]
+    if not ambiguous:
+        return [], {}
+    verts = list(bm.verts)
+    tree = KDTree(len(verts))
+    for i, v in enumerate(verts):
+        tree.insert(v.co, i)
+    tree.balance()
+    tolerance = max(v.co.length for v in verts) * 1e-5
+    cache = {}
+
+    def mirror(v):
+        if v not in cache:
+            point = v.co.copy()
+            point[axis] *= -1
+            hits = tree.find_range(point, tolerance)
+            cache[v] = verts[hits[0][1]] if len(hits) == 1 else None
+        return cache[v]
+
+    preferred, partners = [], {}
+    for edge in ambiguous:
+        first, second = edge.link_loops
+        corners = (first.link_loop_next.vert, first.link_loop_prev.vert,
+                   second.link_loop_next.vert, second.link_loop_prev.vert)
+        reflected = tuple(map(mirror, corners))
+        if None in reflected or len(set(reflected)) != 4 or set(reflected) == set(corners):
+            continue
+        if bm.faces.get(reflected) is not None:
+            preferred.append(edge)
+            continue
+        for diagonal in (reflected[::2], reflected[1::2]):
+            other = bm.edges.get(diagonal)
+            if other is None or not other.is_manifold:
+                continue
+            if {v for f in other.link_faces for v in f.verts} != set(reflected):
+                continue
+            if any(len(f.verts) != 3 for f in other.link_faces):
+                continue
+            if other in scores:
+                partners[edge] = other
+                partners[other] = edge
+            # A different split on the other side identifies the quad perimeter.
+            if diagonal == reflected[1::2]:
+                preferred.append(edge)
+            break
+    return sorted(preferred, key=scores.get, reverse=True), partners
+
+
+def _diagonals(bm, symmetry):
     layers = list(bm.loops.layers.uv.values())
     choices = defaultdict(set)
     scores = {}
@@ -62,6 +113,10 @@ def _diagonals(bm):
     # Seed closed strips by shape when no triangle has a unique partner.
     ranked = sorted(scores, key=scores.get, reverse=True)
     ends = deque(e for e in ranked if any(len(choices[f]) == 1 for f in e.link_faces))
+    partners = {}
+    if symmetry != "NONE":
+        preferred, partners = _mirror_hints(bm, scores, choices, "XYZ".index(symmetry))
+        ends.extendleft(reversed(preferred))
     ranked.reverse()
     result = []
     while ends or ranked:
@@ -77,6 +132,8 @@ def _diagonals(bm):
                 choices[neighbor].remove(other)
                 if len(choices[neighbor]) == 1:
                     ends.append(next(iter(choices[neighbor])))
+        if edge in partners:
+            ends.appendleft(partners[edge])
     return result
 
 
@@ -85,6 +142,15 @@ class RIRY_OT_detriangulator(bpy.types.Operator):
     bl_label = "De-Triangulator"
     bl_description = "Dissolve likely quad diagonals between selected triangles"
     bl_options = {"REGISTER", "UNDO"}
+
+    symmetry: bpy.props.EnumProperty(
+        name="Symmetry",
+        description="Reference matching topology across a local axis for ambiguous pairs",
+        items=[("NONE", "Off", "Use local geometry only"),
+               ("X", "X", "Mirror across X"), ("Y", "Y", "Mirror across Y"),
+               ("Z", "Z", "Mirror across Z")],
+        default="X",
+    )
 
     @classmethod
     def poll(cls, context):
@@ -96,7 +162,7 @@ class RIRY_OT_detriangulator(bpy.types.Operator):
             mesh = obj.data
             bm = bmesh.from_edit_mesh(mesh)
             bm.normal_update()
-            edges = _diagonals(bm)
+            edges = _diagonals(bm, self.symmetry)
             if edges:
                 bmesh.ops.dissolve_edges(bm, edges=edges, use_verts=False)
                 count += len(edges)

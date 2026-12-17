@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Riry Blend Workflow",
     "author": "Riry",
-    "version": (0, 4, 3),
+    "version": (0, 4, 4),
     "blender": (4, 5, 0),
     "location": "View3D > Sidebar > Riry Tools",
     "description": "Workflow tools for Blender, Auto-Rig Pro, export, and animation cleanup",

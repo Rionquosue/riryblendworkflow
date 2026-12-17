@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "riry_blend_workflow"
-version = "0.4.3"
+version = "0.4.4"
 name = "Riry Blend Workflow"
 tagline = "Workflow tools for rigging, animation cleanup, and export"
 maintainer = "Riry"

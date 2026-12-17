@@ -43,9 +43,7 @@ Only selected triangles are modified.
 ### Updates
 
 Install the release ZIP as a Blender extension and enable Blender's online access.
-For this private repository, set the environment variable `RIRY_GITHUB_TOKEN`
-before launching Blender. Use a fine-grained token scoped to this repository
-with read-only Contents access. The add-on does not store the token.
+Updates use public GitHub releases and require no token.
 
 Use **Riry Tools > Update to Latest Release** to check and install once.
 Enable **Preferences > Add-ons > Riry Blend Workflow > Auto-update on startup**

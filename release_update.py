@@ -3,7 +3,6 @@
 import hashlib
 import io
 import json
-import os
 import re
 import subprocess
 import sys
@@ -19,16 +18,14 @@ _ID = "riry_blend_workflow"
 
 def _get(endpoint, accept):
     request = urllib.request.Request(_API + endpoint, headers={"Accept": accept})
-    token = os.environ.get("RIRY_GITHUB_TOKEN")
-    if token:
-        # Private assets redirect to signed storage URLs. Keep credentials on GitHub.
-        request.add_unredirected_header("Authorization", "Bearer " + token)
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             return response.read()
     except HTTPError as exc:
-        if exc.code in (401, 403, 404):
-            raise ValueError("Check RIRY_GITHUB_TOKEN and release access") from exc
+        if exc.code == 404:
+            raise ValueError("GitHub release or asset unavailable") from exc
+        if exc.code in (403, 429):
+            raise ValueError("GitHub request limited or denied. Try again later") from exc
         raise
 
 

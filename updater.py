@@ -81,7 +81,6 @@ class RIRY_Preferences(bpy.types.AddonPreferences):
 
     def draw(self, context):
         self.layout.prop(self, "auto_update")
-        self.layout.label(text="Private releases require RIRY_GITHUB_TOKEN (Contents read access)")
         draw_update(self.layout)
 
 

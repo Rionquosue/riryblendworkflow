@@ -27,6 +27,14 @@ and run **Check Riry Workflow**.
 
 ## Integrated modules
 
+### De-Triangulator
+
+In Mesh Edit Mode, select triangles and use **3D View > Sidebar > Riry Tools > De-Triangulator**.
+The tool follows triangle pairs from strip ends and ranks ambiguous diagonals by
+flatness, opposite-edge alignment, and corner angles. It skips UV splits, seams,
+sharp edges, and material or shading boundaries. Ambiguous topology may differ
+from the original quad layout.
+
 ### `arpexport.py`
 
 Auto-Rig Pro export-preparation workflow. Its first tool creates an ARP basic-face
@@ -170,6 +178,7 @@ python3 -m unittest discover -s tests -p "test_*.py"
 blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_blank_actions.py
 blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_name_lists.py
 blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_arp_generate.py
+blender -b --factory-startup --python-exit-code 1 --python tests/blender_test_detriangulator.py
 ```
 
 All run in CI on every push (`.github/workflows/tests.yml`).

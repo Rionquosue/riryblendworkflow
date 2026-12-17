@@ -13,3 +13,4 @@ class RIRY_PT_workflow(bpy.types.Panel):
 
         layout.label(text="Workflow modules")
         layout.operator("riry.diagnostics", icon="CHECKMARK")
+        layout.operator("riry.detriangulator", icon="MESH_GRID")

@@ -1,9 +1,11 @@
 import bpy
 
+from .detriangulator import RIRY_OT_detriangulator
 from .diagnostics import RIRY_OT_diagnostics
 
 _CLASSES = (
     RIRY_OT_diagnostics,
+    RIRY_OT_detriangulator,
 )
 
 

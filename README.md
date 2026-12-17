@@ -51,7 +51,7 @@ Use **Riry Tools > Update to Latest Release** to check and install once.
 Enable **Preferences > Add-ons > Riry Blend Workflow > Auto-update on startup**
 for automatic installation at launch. This is off by default. The updater uses
 GitHub's latest published stable release and checks the ZIP's SHA-256 digest,
-extension ID, version, and Blender compatibility before invoking Blender's installer.
+extension ID, version, and Blender compatibility before invoking Blender's command-line installer. Restart Blender to use the update.
 
 ### `arpexport.py`
 

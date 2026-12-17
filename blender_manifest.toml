@@ -14,6 +14,7 @@ license = [
 ]
 
 [permissions]
+files = "Stage the verified extension ZIP for installation"
 network = "Check and install releases from GitHub"
 
 [build]

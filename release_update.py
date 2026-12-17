@@ -5,6 +5,9 @@ import io
 import json
 import os
 import re
+import subprocess
+import sys
+from pathlib import Path
 import tomllib
 import urllib.request
 import zipfile
@@ -57,3 +60,30 @@ def download(installed, blender):
                 "blender_version_max" in manifest and blender >= _version(manifest["blender_version_max"])):
             raise ValueError("Release incompatible with this Blender version")
     return name, data
+
+
+def install(directory, binary, repo, installed, blender):
+    result = download(_version(installed), _version(blender))
+    if result is None:
+        return "Already up to date"
+    name, data = result
+    path = directory / name
+    path.write_bytes(data)
+    # A separate Blender process leaves the running add-on and preferences intact.
+    subprocess.run([binary, "--background", "--offline-mode", "--command", "extension",
+                    "install-file", "--repo", repo, "--no-prefs", str(path)],
+                   check=True, timeout=120)
+    return "Update installed. Restart Blender"
+
+
+if __name__ == "__main__":
+    folder = Path(sys.argv[1])
+    try:
+        message = install(folder, *sys.argv[2:])
+    except ValueError as error:
+        message = str(error)
+    except subprocess.SubprocessError:
+        message = "Extension installation failed"
+    except Exception:
+        message = "Could not retrieve or verify release"
+    (folder / "status").write_text(message, encoding="utf8")

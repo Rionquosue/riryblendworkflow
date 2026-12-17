@@ -1,52 +1,28 @@
-import queue
+import subprocess
+import sys
 import tempfile
-import threading
 from pathlib import Path
 
 import bpy
 
-from . import bl_info, release_update
+from . import bl_info
 
 _status = ""
 _pending = None
 
 
-def _fetch(out, installed, blender):
-    # Network and ZIP work only. All Blender API calls stay on the main thread.
-    try:
-        out.put(release_update.download(installed, blender))
-    except ValueError as exc:
-        out.put(str(exc))
-    except Exception:
-        out.put("Could not retrieve or verify release")
-
-
 def _finish():
     global _pending, _status
-    try:
-        result = _pending.get_nowait()
-    except queue.Empty:
-        return 0.25
+    process, directory = _pending
+    if process.poll() is None:
+        return 0.5
     _pending = None
-    if isinstance(result, str):
-        _status = result
-    elif result is None:
-        _status = "Already up to date"
-    elif not bpy.app.online_access:
-        _status = "Blender online access disabled"
-    else:
-        name, data = result
-        try:
-            with tempfile.TemporaryDirectory() as directory:
-                path = Path(directory) / name
-                path.write_bytes(data)
-                # Use the existing local repository so Blender handles reloading.
-                status = bpy.ops.extensions.package_install_files(
-                    filepath=str(path), repo=__package__.split(".")[1],
-                    overwrite=True, enable_on_install=True)
-                _status = "Updated" if "FINISHED" in status else "Update cancelled"
-        except (RuntimeError, OSError, TypeError):
-            _status = "Extension installation failed"
+    try:
+        _status = (Path(directory.name) / "status").read_text(encoding="utf8")
+    except OSError:
+        _status = "Update failed"
+    finally:
+        directory.cleanup()
     for window in bpy.context.window_manager.windows:
         for area in window.screen.areas:
             if area.type == "VIEW_3D":
@@ -63,11 +39,21 @@ def _start():
     elif not __package__.startswith("bl_ext."):
         _status = "Install as a Blender extension first"
     else:
+        directory = tempfile.TemporaryDirectory()
+        command = [
+            sys.executable, "-I", str(Path(__file__).with_name("release_update.py")),
+            directory.name, bpy.app.binary_path, __package__.split(".")[1],
+            ".".join(map(str, bl_info["version"])), ".".join(map(str, bpy.app.version)),
+        ]
+        try:
+            process = subprocess.Popen(command)
+        except OSError:
+            directory.cleanup()
+            _status = "Could not start updater"
+            return
+        _pending = process, directory
         _status = "Checking latest release..."
-        _pending = queue.Queue()
-        threading.Thread(target=_fetch, daemon=True,
-                         args=(_pending, bl_info["version"], bpy.app.version)).start()
-        bpy.app.timers.register(_finish, first_interval=0.25, persistent=True)
+        bpy.app.timers.register(_finish, first_interval=0.5, persistent=True)
 
 
 class RIRY_OT_update(bpy.types.Operator):
